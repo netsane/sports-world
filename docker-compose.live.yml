@@ -1,0 +1,15 @@
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: sports-world-mediamtx
+    restart: unless-stopped
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "8888:8888"       # HLS playback
+      - "8889:8889"       # WHIP/WebRTC HTTP signaling
+      - "8189:8189/udp"   # WebRTC media
+      - "8554:8554"       # RTSP (optional)
+    expose:
+      - "9997"            # API only on Docker network; do not publish publicly

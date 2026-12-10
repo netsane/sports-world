@@ -1,0 +1,26 @@
+logLevel: info
+rtspAddress: :8554
+hlsAddress: :8888
+webrtcAddress: :8889
+
+paths:
+  pl-mw14-che-liv:
+    source: publisher
+  pl-mw14-bou-hul:
+    source: publisher
+  pl-mw14-avl-cry:
+    source: publisher
+  pl-mw14-lee-ips:
+    source: publisher
+  pl-mw14-mun-cov:
+    source: publisher
+  pl-mw14-nfo-bha:
+    source: publisher
+  pl-mw14-bre-mci:
+    source: publisher
+  pl-mw14-eve-ful:
+    source: publisher
+  pl-mw14-new-sun:
+    source: publisher
+  pl-mw14-tot-ars:
+    source: publisher
