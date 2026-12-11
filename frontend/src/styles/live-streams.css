@@ -221,3 +221,148 @@
     padding-right: max(8px, env(safe-area-inset-right));
   }
 }
+
+
+/* ===== Full screen + portrait / mobile display ===== */
+.player-frame--stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  background: #000;
+}
+.player-frame--stage iframe,
+.player-frame--stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: #000;
+}
+.player-fs-btn {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.72);
+  color: #f8fafc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.player-fs-btn.is-fs {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: transparent;
+}
+
+/* Browser native fullscreen of stage shell */
+.player-frame--stage:fullscreen,
+.player-frame--stage:-webkit-full-screen,
+.live-tv-stage__player:fullscreen,
+.live-tv-stage__player:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0 !important;
+  background: #000;
+}
+.player-frame--stage:fullscreen iframe,
+.player-frame--stage:fullscreen video,
+.player-frame--stage:-webkit-full-screen iframe,
+.player-frame--stage:-webkit-full-screen video {
+  object-fit: contain;
+}
+
+/* App-style stage fill (no browser FS API) */
+.live-tv-shell.is-stage-fill .live-tv-stage__player {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  aspect-ratio: auto;
+  background: #000;
+}
+.live-tv-shell.is-stage-fill .live-tv-stage__list,
+.live-tv-shell.is-stage-fill .live-tv-hero__title,
+.live-tv-shell.is-stage-fill .live-tv-hero__glow {
+  /* list stays reachable via exit */
+}
+.stage-fill-exit {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 90;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.8);
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+/* Portrait phones: tall stage as default viewing area */
+@media (max-width: 900px) and (orientation: portrait) {
+  .live-tv-stage {
+    grid-template-columns: 1fr;
+  }
+  .live-tv-stage__player {
+    width: 100%;
+    aspect-ratio: auto;
+    height: min(56dvh, 420px);
+    min-height: 220px;
+    max-height: 70dvh;
+  }
+  .live-tv-stage__list {
+    max-height: 38dvh;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .live-tv-stage {
+    grid-template-columns: 1fr;
+  }
+  .live-tv-stage__player {
+    height: min(78dvh, 100vw);
+    max-height: 82dvh;
+    aspect-ratio: auto;
+  }
+  .live-tv-stage__list {
+    max-height: 22dvh;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .seq-picks {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+  .live-tv-pick {
+    min-width: 180px;
+    flex-shrink: 0;
+  }
+}
+
+/* Prefer cover in pure landscape fullscreen for cinematic fill */
+@media (orientation: landscape) {
+  .player-frame--stage:fullscreen video,
+  .player-frame--stage:-webkit-full-screen video {
+    object-fit: contain;
+  }
+}
+
+body.stage-fill-lock {
+  overflow: hidden;
+  touch-action: none;
+}

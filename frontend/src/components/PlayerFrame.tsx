@@ -35,6 +35,53 @@ export function PlayerFrame({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const instanceKey = useId();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [isFs, setIsFs] = useState(false);
+
+  useEffect(() => {
+    const onFs = () => {
+      const el = document.fullscreenElement || (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+      setIsFs(!!el && (el === shellRef.current || shellRef.current?.contains(el as Node)));
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs as EventListener);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      document.removeEventListener('webkitfullscreenchange', onFs as EventListener);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const shell = shellRef.current;
+    const video = videoRef.current;
+    try {
+      const doc = document as Document & {
+        webkitExitFullscreen?: () => void;
+        fullscreenElement?: Element | null;
+        webkitFullscreenElement?: Element | null;
+      };
+      const active = doc.fullscreenElement || doc.webkitFullscreenElement;
+      if (active) {
+        if (doc.exitFullscreen) await doc.exitFullscreen();
+        else doc.webkitExitFullscreen?.();
+        return;
+      }
+      // Prefer shell (works for iframe embeds too); fall back to video element
+      const target: HTMLElement = shell || video || document.documentElement;
+      const anyT = target as HTMLElement & {
+        webkitRequestFullscreen?: () => void;
+        webkitEnterFullscreen?: () => void;
+      };
+      if (target.requestFullscreen) await target.requestFullscreen();
+      else if (anyT.webkitRequestFullscreen) anyT.webkitRequestFullscreen();
+      else if (video && anyT.webkitEnterFullscreen) {
+        // iOS Safari native video fullscreen
+        (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+      }
+    } catch {
+      /* user gesture / policy */
+    }
+  };
 
   const raw = extractIframeSrc(String(src || '').trim());
   const kind = classifyMediaUrl(raw);
@@ -256,11 +303,23 @@ export function PlayerFrame({
 
   if (!raw) {
     return (
-      <div className="player-frame player-frame--empty">
+      <div className="player-frame player-frame--empty" ref={shellRef}>
         <span>No stream selected</span>
       </div>
     );
   }
+
+  const fsBtn = (
+    <button
+      type="button"
+      className={`player-fs-btn${isFs ? ' is-fs' : ''}`}
+      onClick={() => void toggleFullscreen()}
+      aria-label={isFs ? 'Exit full screen' : 'Full screen'}
+      title={isFs ? 'Exit full screen' : 'Full screen'}
+    >
+      {isFs ? '✕' : '⛶'}
+    </button>
+  );
 
   // Embed providers (YouTube etc.) — key forces full remount on URL change
   if (
@@ -278,7 +337,8 @@ export function PlayerFrame({
         : embed || raw;
 
     return (
-      <div className="player-frame" data-kind={kind}>
+      <div className="player-frame player-frame--stage" data-kind={kind} ref={shellRef}>
+        {fsBtn}
         {loading && !error ? <div className="player-frame__loading">Loading…</div> : null}
         {error ? (
           <div className="player-frame__error">
@@ -307,7 +367,8 @@ export function PlayerFrame({
   }
 
   return (
-    <div className="player-frame" data-kind={kind}>
+    <div className="player-frame player-frame--stage" data-kind={kind} ref={shellRef}>
+      {fsBtn}
       {loading && !error ? <div className="player-frame__loading">Loading…</div> : null}
       {error ? (
         <div className="player-frame__error">
@@ -322,6 +383,10 @@ export function PlayerFrame({
         title={title}
         controls
         playsInline
+        // @ts-expect-error webkit attribute for iOS
+        webkit-playsinline="true"
+        x-webkit-airplay="allow"
+        preload="auto"
         muted={autoPlay}
         autoPlay={autoPlay}
         style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}

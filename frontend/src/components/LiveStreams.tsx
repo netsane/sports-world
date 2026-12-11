@@ -174,6 +174,14 @@ export function LiveStreams({
   const sequence = React.useMemo(() => buildStageSequence(), []);
   const failGuard = useRef(0);
   const [channelIndex, setChannelIndex] = useState(0);
+  const [stageFill, setStageFill] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 900px)').matches;
+  });
+  useEffect(() => {
+    document.body.classList.toggle('stage-fill-lock', stageFill);
+    return () => document.body.classList.remove('stage-fill-lock');
+  }, [stageFill]);
   const [stageUrl, setStageUrl] = useState(() => sequence[0]?.url || '');
   const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'Highlights');
 
@@ -384,7 +392,7 @@ export function LiveStreams({
 
 
   return (
-    <section className="live-streams live-tv-shell">
+    <section className={`live-streams live-tv-shell${stageFill ? ' is-stage-fill' : ''}`}>
       {/* Cinematic Live TV hero stage */}
       <div className="live-tv-hero">
         <div className="live-tv-hero__glow" />
@@ -404,6 +412,17 @@ export function LiveStreams({
           {error && <div className="error">{error}</div>}
           {cameraError && <div className="error">{cameraError}</div>}
           <div className="live-tv-stage" id="live-tv-stage-anchor">
+            {stageFill ? (
+              <button type="button" className="stage-fill-exit" onClick={() => setStageFill(false)}>
+                ✕ Exit full screen
+              </button>
+            ) : (
+              <div className="seq-nav" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
+                <button type="button" className="ghost seq-btn" onClick={() => setStageFill(true)}>
+                  ⛶ Full screen play
+                </button>
+              </div>
+            )}
             <div className="live-tv-stage__player">
               <PlayerFrame
                 key={stageUrl + String(channelIndex)}
