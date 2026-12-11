@@ -223,6 +223,7 @@
 }
 
 
+
 /* ===== Full screen + portrait / mobile display ===== */
 .player-frame--stage {
   position: relative;
@@ -230,6 +231,7 @@
   height: 100%;
   min-height: 180px;
   background: #000;
+  overflow: hidden;
 }
 .player-frame--stage iframe,
 .player-frame--stage video {
@@ -241,128 +243,260 @@
   object-fit: contain;
   background: #000;
 }
+
 .player-fs-btn {
   position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(8px, env(safe-area-inset-right));
-  z-index: 6;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(2, 6, 23, 0.72);
+  top: max(10px, env(safe-area-inset-top, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  z-index: 20;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.88));
   color: #f8fafc;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  display: grid;
+  place-items: center;
+}
+.player-fs-btn:active {
+  transform: scale(0.96);
 }
 .player-fs-btn.is-fs {
-  background: rgba(220, 38, 38, 0.85);
-  border-color: transparent;
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
-/* Browser native fullscreen of stage shell */
+/* Native browser fullscreen — edge to edge, no gaps */
 .player-frame--stage:fullscreen,
 .player-frame--stage:-webkit-full-screen,
 .live-tv-stage__player:fullscreen,
 .live-tv-stage__player:-webkit-full-screen {
-  width: 100vw;
-  height: 100vh;
-  max-height: 100vh;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
   border-radius: 0 !important;
-  background: #000;
+  inset: 0 !important;
+  background: #000 !important;
 }
 .player-frame--stage:fullscreen iframe,
 .player-frame--stage:fullscreen video,
 .player-frame--stage:-webkit-full-screen iframe,
 .player-frame--stage:-webkit-full-screen video {
+  width: 100% !important;
+  height: 100% !important;
   object-fit: contain;
 }
 
-/* App-style stage fill (no browser FS API) */
-.live-tv-shell.is-stage-fill .live-tv-stage__player {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-  aspect-ratio: auto;
-  background: #000;
+/* App stage-fill: true full viewport, no chrome, no gutters */
+.live-tv-shell.is-stage-fill {
+  margin: 0 !important;
+  padding: 0 !important;
 }
-.live-tv-shell.is-stage-fill .live-tv-stage__list,
+.live-tv-shell.is-stage-fill .live-tv-hero,
+.live-tv-shell.is-stage-fill .live-tv-hero__body,
+.live-tv-shell.is-stage-fill .live-tv-stage {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: #000 !important;
+}
 .live-tv-shell.is-stage-fill .live-tv-hero__title,
-.live-tv-shell.is-stage-fill .live-tv-hero__glow {
-  /* list stays reachable via exit */
+.live-tv-shell.is-stage-fill .live-tv-hero__glow,
+.live-tv-shell.is-stage-fill .live-tv-stage__list,
+.live-tv-shell.is-stage-fill .seq-nav,
+.live-tv-shell.is-stage-fill .seq-label,
+.live-tv-shell.is-stage-fill .error,
+.live-tv-shell.is-stage-fill .kickoff-overlay,
+.live-tv-shell.is-stage-fill .stage-chip {
+  display: none !important;
 }
-.stage-fill-exit {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  left: max(10px, env(safe-area-inset-left));
-  z-index: 90;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(2, 6, 23, 0.8);
-  color: #f8fafc;
-  font-weight: 600;
+.live-tv-shell.is-stage-fill .live-tv-stage__player {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1000;
+  background: #000;
+  overflow: hidden;
+}
+.live-tv-shell.is-stage-fill .player-frame--stage,
+.live-tv-shell.is-stage-fill .player-frame {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  border-radius: 0 !important;
 }
 
-/* Portrait phones: tall stage as default viewing area */
-@media (max-width: 900px) and (orientation: portrait) {
+/* Styled exit control — floating, high contrast, touch-friendly */
+.stage-fill-exit {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.9));
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.stage-fill-exit::before {
+  content: '✕';
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ef4444;
+  font-size: 13px;
+  font-weight: 800;
+}
+.stage-fill-exit:active {
+  transform: scale(0.97);
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+}
+
+/* Horizontal channel strip at fold / narrow widths */
+.live-tv-stage__list {
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #38bdf8 #0f172a;
+}
+.live-tv-stage__list::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.live-tv-stage__list::-webkit-scrollbar-thumb {
+  background: #38bdf8;
+  border-radius: 999px;
+}
+.live-tv-stage__list::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+.seq-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Fold / tablet portrait: stack + horizontal scrollbar for picks */
+@media (max-width: 1100px) {
   .live-tv-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
+    gap: 10px;
   }
   .live-tv-stage__player {
     width: 100%;
-    aspect-ratio: auto;
-    height: min(56dvh, 420px);
-    min-height: 220px;
-    max-height: 70dvh;
+    aspect-ratio: 16 / 9;
+    max-height: none;
   }
   .live-tv-stage__list {
-    max-height: 38dvh;
-  }
-}
-
-@media (max-width: 900px) and (orientation: landscape) {
-  .live-tv-stage {
-    grid-template-columns: 1fr;
-  }
-  .live-tv-stage__player {
-    height: min(78dvh, 100vw);
-    max-height: 82dvh;
-    aspect-ratio: auto;
-  }
-  .live-tv-stage__list {
-    max-height: 22dvh;
-    flex-direction: row;
-    overflow-x: auto;
+    max-height: none;
+    flex-direction: column;
   }
   .seq-picks {
     flex-direction: row;
     flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
   }
-  .live-tv-pick {
-    min-width: 180px;
-    flex-shrink: 0;
+  .seq-picks .live-tv-pick {
+    flex: 0 0 auto;
+    min-width: 200px;
+    max-width: 260px;
+    scroll-snap-align: start;
+  }
+  .seq-nav {
+    position: sticky;
+    left: 0;
   }
 }
 
-/* Prefer cover in pure landscape fullscreen for cinematic fill */
-@media (orientation: landscape) {
-  .player-frame--stage:fullscreen video,
-  .player-frame--stage:-webkit-full-screen video {
-    object-fit: contain;
+@media (max-width: 900px) and (orientation: portrait) {
+  .live-tv-stage__player {
+    aspect-ratio: auto;
+    height: min(52dvh, 400px);
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .live-tv-stage__player {
+    height: min(72dvh, 100vw);
+    aspect-ratio: auto;
+  }
+  .seq-picks {
+    max-height: none;
   }
 }
 
 body.stage-fill-lock {
-  overflow: hidden;
+  overflow: hidden !important;
+  overscroll-behavior: none;
   touch-action: none;
+  height: 100%;
+  height: 100dvh;
+}
+html.stage-fill-lock,
+html:has(body.stage-fill-lock) {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Hide page chrome while stage-fill so nothing peeks under */
+body.stage-fill-lock .page-shell > *:not(.live-streams),
+body.stage-fill-lock .panel,
+body.stage-fill-lock .grid-2,
+body.stage-fill-lock .hero {
+  /* LiveStreams is inside page; panels below still in DOM but under fixed player */
+}
+body.stage-fill-lock .live-tv-shell.is-stage-fill ~ *,
+body.stage-fill-lock .page-shell .panel,
+body.stage-fill-lock .page-shell .grid-2 {
+  visibility: hidden;
 }

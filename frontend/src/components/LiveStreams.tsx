@@ -180,7 +180,11 @@ export function LiveStreams({
   });
   useEffect(() => {
     document.body.classList.toggle('stage-fill-lock', stageFill);
-    return () => document.body.classList.remove('stage-fill-lock');
+    document.documentElement.classList.toggle('stage-fill-lock', stageFill);
+    return () => {
+      document.body.classList.remove('stage-fill-lock');
+      document.documentElement.classList.remove('stage-fill-lock');
+    };
   }, [stageFill]);
   const [stageUrl, setStageUrl] = useState(() => sequence[0]?.url || '');
   const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'Highlights');
@@ -414,11 +418,11 @@ export function LiveStreams({
           <div className="live-tv-stage" id="live-tv-stage-anchor">
             {stageFill ? (
               <button type="button" className="stage-fill-exit" onClick={() => setStageFill(false)}>
-                ✕ Exit full screen
+                Exit full screen
               </button>
             ) : (
-              <div className="seq-nav" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
-                <button type="button" className="ghost seq-btn" onClick={() => setStageFill(true)}>
+              <div className="seq-nav seq-nav--fs" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
+                <button type="button" className="primary seq-btn" onClick={() => setStageFill(true)}>
                   ⛶ Full screen play
                 </button>
               </div>
