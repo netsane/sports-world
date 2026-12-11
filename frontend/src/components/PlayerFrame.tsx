@@ -14,16 +14,14 @@ export function PlayerFrame({
   onFatalError,
   onEnded,
   onPlaying,
-  startTimeoutMs = 10000,
+  startTimeoutMs = 12000,
 }: {
   src?: string | null;
   title?: string;
   autoPlay?: boolean;
-  /** Called when this source cannot play — parent can advance to next sequential channel */
   onFatalError?: (src: string, message: string) => void;
   onEnded?: (src: string) => void;
   onPlaying?: (src: string) => void;
-  /** If playback has not started within this window, treat as fatal and advance */
   startTimeoutMs?: number;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -47,6 +45,15 @@ export function PlayerFrame({
     setError('');
     setLoading(true);
   }, [raw]);
+
+  // Embed providers (YouTube etc.): treat as playing after short settle; end not available on iframe
+  useEffect(() => {
+    if (!raw) return;
+    if (!(kind === 'youtube' || kind === 'vimeo' || kind === 'twitch' || kind === 'kick' || kind === 'iframe')) return;
+    setLoading(false);
+    const tPlay = window.setTimeout(() => onPlayingRef.current?.(raw), 1200);
+    return () => window.clearTimeout(tPlay);
+  }, [raw, kind]);
 
   // Native video / HLS / WHEP
   useEffect(() => {
@@ -72,28 +79,22 @@ export function PlayerFrame({
       setLoading(false);
       onPlayingRef.current?.(raw);
     };
-
     const tryPlay = () => {
       if (!autoPlay || cancelled) return;
       video.muted = true;
       video.play().then(() => markPlaying()).catch(() => {});
     };
-
-    const onEndedHandler = () => {
-      if (!cancelled) onEndedRef.current?.(raw);
-    };
+    const onEndedHandler = () => { if (!cancelled) onEndedRef.current?.(raw); };
     video.addEventListener('ended', onEndedHandler);
     video.addEventListener('playing', markPlaying);
-
-    // If stream never starts, advance sequential playlist
     const startTimer = window.setTimeout(() => {
-      if (!cancelled && !started) {
-        const msg = 'Channel did not start in time. Going to next…';
+      if (!cancelled && !started && kind !== 'youtube') {
+        const msg = 'Did not start — next channel…';
         setError(msg);
         setLoading(false);
         onFatalErrorRef.current?.(raw, msg);
       }
-    }, Math.max(4000, startTimeoutMs || 10000));
+    }, Math.max(5000, startTimeoutMs));
 
     cleanupHls();
     video.removeAttribute('src');
@@ -102,10 +103,8 @@ export function PlayerFrame({
     if (kind === 'hls' || /\.m3u8/i.test(raw)) {
       // Local encoder offline → clear error instead of 403/CORS noise
       if (/localhost|127\.0\.0\.1|:8888|:8554/i.test(raw)) {
-        const msg = 'Local live encoder offline. Trying next channel…';
-        setError(msg);
+        setError('Local live encoder offline. Pick a LIVE channel from the list.');
         setLoading(false);
-        onFatalErrorRef.current?.(raw, msg);
         return () => {
           cancelled = true;
         };
@@ -128,6 +127,7 @@ export function PlayerFrame({
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (!cancelled) {
+            setLoading(false);
             tryPlay();
           }
         });
@@ -149,10 +149,8 @@ export function PlayerFrame({
               /* fall through */
             }
           }
-          const msg = 'Live stream failed to load. Trying next channel…';
-          setError(msg);
+          setError('Live stream failed to load. Try another LIVE channel.');
           setLoading(false);
-          onFatalErrorRef.current?.(raw, msg);
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = raw;
@@ -219,8 +217,8 @@ export function PlayerFrame({
     video.src = raw;
     const onReady = () => {
       if (cancelled) return;
+      setLoading(false);
       tryPlay();
-      markPlaying();
     };
     const onErr = () => {
       if (cancelled) return;

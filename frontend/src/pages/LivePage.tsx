@@ -115,6 +115,14 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
   const [stageUrl, setStageUrl] = useState('');
   const [stageTitle, setStageTitle] = useState('Live TV · On air');
   const [selectedFixtureId, setSelectedFixtureId] = useState(first?.id || '');
+  const [boardTransmission, setBoardTransmission] = useState<{
+    id: string;
+    home: string;
+    away: string;
+    kickoffEat?: string;
+    status?: string;
+    league?: string;
+  } | null>(null);
 
   const mw14Fixtures = useMemo(() => weekendToPlFixtures(), []);
 
@@ -129,6 +137,19 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
         setSelectedPl(asPl);
         onFocusFixture?.(asPl);
       }
+      const wk = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
+      setBoardTransmission({
+        id: fixtureId,
+        home,
+        away,
+        kickoffEat: wk?.kickoff_eat || (asPl as { starts_at?: string } | undefined)?.starts_at,
+        status: asPl?.status || wk?.status || 'Upcoming',
+        league: asPl?.league || wk?.league || 'Premier League',
+      });
+      // Bring TRANSMITTING RIGHT NOW into view (kickoffs live there)
+      window.requestAnimationFrame(() => {
+        document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     },
     [mw14Fixtures, onFocusFixture]
   );
@@ -205,6 +226,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
         userRole={user?.role}
         externalStageUrl={stageUrl}
         externalStageTitle={stageTitle}
+        externalTransmission={boardTransmission}
       />
 
       {/* Compact live status strip — no middle highlight cards */}

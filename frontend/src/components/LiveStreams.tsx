@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 import { useClock } from '../hooks/useClock';
 import { PlayerFrame } from './PlayerFrame';
 import type { MediaItem, SportEvent } from '../types';
-import { WEEKEND_STREAMS } from '../data/weekendSoccerData';
+import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 type Stream = {
   id: string;
@@ -60,6 +60,53 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
 ];
 
 
+
+type StageChannel = {
+  id: string;
+  title: string;
+  url: string;
+  kind: 'highlight' | 'live' | 'kickoff';
+  kickoffEat?: string;
+  fixtureLabel?: string;
+};
+
+/** Ordered stage playlist: highlights first → live feeds → last = kickoff clock channel */
+function buildStageSequence(): StageChannel[] {
+  const highlights: StageChannel[] = WEEKEND_STREAMS.map((s, i) => {
+    const fix = WEEKEND_FIXTURES.find((f) => f.id === s.fixture_id || f.stream_key === s.stream_key);
+    return {
+      id: `hl-${s.stream_key || i}`,
+      title: `${s.fixture_label || s.title} · Highlight`,
+      url: s.highlight_url || s.stream_url,
+      kind: 'highlight' as const,
+      kickoffEat: fix?.kickoff_eat,
+      fixtureLabel: s.fixture_label,
+    };
+  }).filter((c) => c.url && !/localhost|127\.0\.0\.1|:8888/i.test(c.url));
+
+  const lives: StageChannel[] = FALLBACK_FAST_STREAMS.map((s) => ({
+    id: s.id,
+    title: s.title,
+    url: s.playback_url,
+    kind: 'live' as const,
+  }));
+
+  // Last slot: live kickoff board (still plays a live HLS under the overlay)
+  const nextKick = [...WEEKEND_FIXTURES].sort((a, b) =>
+    String(a.kickoff_eat).localeCompare(String(b.kickoff_eat))
+  )[0];
+  const kickoff: StageChannel = {
+    id: 'kickoff-board',
+    title: 'LIVE · Kickoff times (EAT)',
+    url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
+    kind: 'kickoff',
+    kickoffEat: nextKick?.kickoff_eat,
+    fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
+  };
+
+  return [...highlights, ...lives, kickoff];
+}
+
 const PAST_PLAYS_ARCHIVE = [
   { id: 'pp-2002', year: '2002', title: '2002 World Cup & European Showdown', match: 'Real Madrid vs Leverkusen / Brazil vs Germany', note: 'Early-2000s classic highlight & full replay index.' },
   { id: 'pp-2004', year: '2004', title: '2003–04 Invincibles Finale Play', match: 'Arsenal FC · 38-Match Unbeaten Run', note: 'Historic unbeaten league campaign archive play.' },
@@ -77,9 +124,18 @@ type Props = {
   events: SportEvent[];
   media: MediaItem[];
   userRole?: string;
-  /** Optional controlled stage from LivePage (results / highlights click) */
+  /** Optional controlled stage from LivePage (Now & Upcoming board) */
   externalStageUrl?: string;
   externalStageTitle?: string;
+  /** Fixture selected on Now & Upcoming — shown in TRANSMITTING RIGHT NOW */
+  externalTransmission?: {
+    id: string;
+    home: string;
+    away: string;
+    kickoffEat?: string;
+    status?: string;
+    league?: string;
+  } | null;
 };
 const canOperate = (role = '') =>
   ['admin', 'administrator', 'editor', 'operator'].includes(role.toLowerCase());
@@ -94,7 +150,14 @@ function formatElapsed(createdAt: string, nowMs: number): string {
   return [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
-export function LiveStreams({ events, media, userRole, externalStageUrl, externalStageTitle }: Props) {
+export function LiveStreams({
+  events,
+  media,
+  userRole,
+  externalStageUrl,
+  externalStageTitle,
+  externalTransmission,
+}: Props) {
   const now = useClock(1000);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,22 +171,25 @@ export function LiveStreams({ events, media, userRole, externalStageUrl, externa
   const [publishingId, setPublishingId] = useState('');
   const [cameraError, setCameraError] = useState('');
   const [pastSearch, setPastSearch] = useState('');
-  const [stageUrl, setStageUrl] = useState(
-    () => FALLBACK_FAST_STREAMS[0]?.playback_url || ''
-  );
-  const [stageTitle, setStageTitle] = useState(
-    () => FALLBACK_FAST_STREAMS[0]?.title || 'Live TV · On air'
-  );
-  const [channelIndex, setChannelIndex] = useState(0);
+  const sequence = React.useMemo(() => buildStageSequence(), []);
   const failGuard = useRef(0);
+  const [channelIndex, setChannelIndex] = useState(0);
+  const [stageUrl, setStageUrl] = useState(() => sequence[0]?.url || '');
+  const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'Highlights');
 
-  // Parent (LivePage) can force the stage when a live path is selected
+  // Board selection (Now & Upcoming) → stage + TRANSMITTING panel
   useEffect(() => {
     if (externalStageUrl && externalStageUrl.trim()) {
       setStageUrl(externalStageUrl);
       if (externalStageTitle) setStageTitle(externalStageTitle);
+      const idx = sequence.findIndex((s) => s.url === externalStageUrl);
+      if (idx >= 0) setChannelIndex(idx);
+      // Scroll TRANSMITTING block into view so the selection is visible
+      window.requestAnimationFrame(() => {
+        document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
-  }, [externalStageUrl, externalStageTitle]);
+  }, [externalStageUrl, externalStageTitle, sequence]);
 
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -137,30 +203,27 @@ export function LiveStreams({ events, media, userRole, externalStageUrl, externa
       const result = await api<{ streams: Stream[] }>('/streams');
       const apiStreams = result.streams || [];
       // API + fallback only — MW14 highlights are selected in the hero list (no duplicate cards)
-      // Ordered playlist: known-good public LIVE first, then healthy API streams
-      const isBad = (u: string) => !u || /localhost|127\.0\.0\.1|:8888|:8554|:8889/i.test(u);
       const byId = new Map<string, Stream>();
-      for (const s of FALLBACK_FAST_STREAMS) byId.set(s.id, s);
-      for (const s of apiStreams) {
-        if (!byId.has(s.id) && !isBad(String(s.playback_url || ''))) byId.set(s.id, s);
+      for (const s of [...apiStreams, ...FALLBACK_FAST_STREAMS]) {
+        if (!byId.has(s.id)) byId.set(s.id, s);
       }
       const list = Array.from(byId.values());
       setStreams(list);
       setError('');
-      // Always prefer first in ordered playlist when previous is empty/local
-      // Always land on sequential CH1 (first running public live) at load/refresh
-      const first = FALLBACK_FAST_STREAMS[0];
-      setChannelIndex(0);
-      setStageUrl(first?.playback_url || '');
-      setStageTitle(first ? `CH1 · ${first.title}` : 'Live TV · On air');
-      failGuard.current = 0;
+      // Prefer first currently running live channel on the stage
+      setStageUrl((prev) => {
+        if (prev && prev.trim() && !/localhost|127\.0\.0\.1|:8888/i.test(prev)) return prev;
+        return list[0]?.playback_url || FALLBACK_FAST_STREAMS[0]?.playback_url || prev;
+      });
+      setStageTitle((prev) => {
+        if (prev && prev !== 'Live TV · On air') return prev;
+        return list[0]?.title || FALLBACK_FAST_STREAMS[0]?.title || prev;
+      });
     } catch (e) {
       setStreams([...FALLBACK_FAST_STREAMS]);
       setError('');
-      setChannelIndex(0);
       setStageUrl(FALLBACK_FAST_STREAMS[0]?.playback_url || '');
-      setStageTitle(FALLBACK_FAST_STREAMS[0] ? `CH1 · ${FALLBACK_FAST_STREAMS[0].title}` : 'Live TV · On air');
-      failGuard.current = 0;
+      setStageTitle(FALLBACK_FAST_STREAMS[0]?.title || 'Live TV · On air');
     } finally {
       setLoading(false);
     }
@@ -292,39 +355,32 @@ export function LiveStreams({ events, media, userRole, externalStageUrl, externa
     }
   }
 
-
-  // Sequential LIVE playlist = known-good public feeds only (stable order, not 19 broken API rows)
-  const activeStreams = FALLBACK_FAST_STREAMS.filter(
-    (s) => s.is_active !== false && s.playback_url && !/localhost|127\.0\.0\.1|:8888|:8554/i.test(s.playback_url)
-  );
+  const activeStreams = streams.filter((s) => s.is_active !== false);
 
   const selectChannel = (index: number, resetFails = true) => {
-    const list = activeStreams;
-    if (!list.length) return;
-    const i = ((index % list.length) + list.length) % list.length;
-    const ch = list[i];
+    if (!sequence.length) return;
+    const i = ((index % sequence.length) + sequence.length) % sequence.length;
+    const ch = sequence[i];
     setChannelIndex(i);
-    setStageUrl(ch.playback_url);
-    setStageTitle(`CH${i + 1} · ${ch.title}`);
+    setStageUrl(ch.url);
+    setStageTitle(ch.title);
     if (resetFails) failGuard.current = 0;
   };
 
-  /** Go to next sequence and play (wraps around). */
   const advanceChannel = (fromUrl?: string) => {
-    const list = activeStreams;
-    if (!list.length) return;
+    if (!sequence.length) return;
     failGuard.current += 1;
-    if (failGuard.current > list.length + 1) {
-      // full loop failed — stay on first and stop thrashing
+    if (failGuard.current > sequence.length + 1) {
       failGuard.current = 0;
       selectChannel(0, true);
       return;
     }
-    let i = list.findIndex((s) => s.playback_url === (fromUrl || stageUrl));
+    let i = sequence.findIndex((s) => s.url === (fromUrl || stageUrl));
     if (i < 0) i = channelIndex;
     selectChannel(i + 1, false);
   };
 
+  const current = sequence[channelIndex] || sequence[0];
 
 
   return (
@@ -347,104 +403,209 @@ export function LiveStreams({ events, media, userRole, externalStageUrl, externa
           </div>
           {error && <div className="error">{error}</div>}
           {cameraError && <div className="error">{cameraError}</div>}
-          <div className="live-tv-stage">
+          <div className="live-tv-stage" id="live-tv-stage-anchor">
             <div className="live-tv-stage__player">
               <PlayerFrame
-                key={stageUrl}
+                key={stageUrl + String(channelIndex)}
                 src={stageUrl}
                 title={stageTitle}
                 autoPlay
-                startTimeoutMs={8000}
-                onFatalError={(failedUrl) => advanceChannel(failedUrl)}
+                startTimeoutMs={10000}
+                onFatalError={(u) => advanceChannel(u)}
                 onEnded={() => advanceChannel()}
-                onPlaying={() => {
-                  failGuard.current = 0;
-                }}
+                onPlaying={() => { failGuard.current = 0; }}
               />
+              {current?.kind === 'kickoff' ? (
+                <div className="kickoff-overlay">
+                  <div className="kickoff-overlay__badge">LIVE KICKOFF · EAT</div>
+                  <div className="kickoff-overlay__time">
+                    {WEEKEND_FIXTURES.map((f) => {
+                      try {
+                        const d = new Date(f.kickoff_eat);
+                        const tstr = d.toLocaleString('en-GB', {
+                          timeZone: 'Africa/Addis_Ababa',
+                          weekday: 'short',
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: false,
+                        });
+                        return (
+                          <div key={f.id} className="kickoff-row">
+                            <span className="kickoff-match">{f.home_team} vs {f.away_team}</span>
+                            <span className="kickoff-clock">{tstr} EAT</span>
+                          </div>
+                        );
+                      } catch {
+                        return null;
+                      }
+                    })}
+                  </div>
+                </div>
+              ) : null}
+              {current?.kind === 'highlight' && current.kickoffEat ? (
+                <div className="stage-chip">
+                  Kickoff {new Date(current.kickoffEat).toLocaleString('en-GB', {
+                    timeZone: 'Africa/Addis_Ababa',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                  })} EAT
+                </div>
+              ) : null}
             </div>
-                        <div className="live-tv-stage__list">
-              <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
-                LIVE channels · sequential · CH {channelIndex + 1}/{Math.max(activeStreams.length, 1)}
+            <div className="live-tv-stage__list">
+              <div className="muted seq-label">
+                Sequential · CH {channelIndex + 1}/{sequence.length}
+                {current ? ` · ${current.kind}` : ''}
               </div>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="ghost" onClick={() => selectChannel(channelIndex - 1)}>
+              <div className="seq-nav">
+                <button type="button" className="ghost seq-btn" onClick={() => selectChannel(channelIndex - 1)}>
                   ◀ Prev
                 </button>
-                <button type="button" className="ghost" onClick={() => selectChannel(channelIndex + 1)}>
+                <button type="button" className="ghost seq-btn" onClick={() => selectChannel(channelIndex + 1)}>
                   Next ▶
                 </button>
               </div>
-              {activeStreams.map((stream, idx) => (
-                <button
-                  key={stream.id}
-                  type="button"
-                  className={`live-tv-pick${stageUrl === stream.playback_url ? ' is-active' : ''}`}
-                  onClick={() => selectChannel(idx)}
-                >
-                  <strong>
-                    CH{idx + 1} · {stream.title}
-                  </strong>
-                  <span>
-                    <span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>
-                    {stageUrl === stream.playback_url ? 'ON STAGE' : 'Standby'}
-                  </span>
-                </button>
-              ))}
+              <div className="seq-picks">
+                {sequence.map((ch, idx) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    className={`live-tv-pick${channelIndex === idx ? ' is-active' : ''}`}
+                    onClick={() => selectChannel(idx)}
+                  >
+                    <strong>
+                      CH{idx + 1} · {ch.kind === 'highlight' ? 'HL' : ch.kind === 'kickoff' ? 'KO' : 'LIVE'} · {ch.fixtureLabel || ch.title}
+                    </strong>
+                    <span>
+                      {ch.kind === 'kickoff' ? (
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Kickoff times on screen</>
+                      ) : ch.kind === 'highlight' ? (
+                        <>Highlight · {ch.kickoffEat ? new Date(ch.kickoffEat).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }) + ' EAT' : 'replay'}</>
+                      ) : (
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Stream</>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="panel">
+      <div className="panel" id="transmitting-now">
         <div className="panel-head">
           <h2>
             <span className="live-pulse">TRANSMITTING RIGHT NOW</span> · Live TV Channels
           </h2>
-          <span className="muted">{activeStreams.length} channels</span>
+          <span className="muted">Kickoffs · EAT</span>
         </div>
         <div className="panel-body">
-          {loading ? <p className="muted">Loading channels…</p> : null}
-          {!loading && activeStreams.length === 0 ? (
-            <p className="muted">No live channels are transmitting right now.</p>
-          ) : null}
-          <div className="live-tv-channels">
-            {activeStreams.map((stream, idx) => (
-              <article
-                className={`live-tv-channel${stageUrl === stream.playback_url ? ' is-active' : ''}`}
-                key={stream.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => selectChannel(idx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') selectChannel(idx);
+          {externalTransmission ? (
+            <div className="tx-selected soft-card" style={{ marginBottom: 12 }}>
+              <div className="live-pulse" style={{ fontSize: 12, marginBottom: 4 }}>SELECTED FROM BOARD</div>
+              <strong style={{ fontSize: '1.05rem' }}>
+                {externalTransmission.home} vs {externalTransmission.away}
+              </strong>
+              <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>
+                {externalTransmission.league || 'Match'}
+                {externalTransmission.status ? ` · ${externalTransmission.status}` : ''}
+                {externalTransmission.kickoffEat
+                  ? ` · Kickoff ${new Date(externalTransmission.kickoffEat).toLocaleString('en-GB', {
+                      timeZone: 'Africa/Addis_Ababa',
+                      weekday: 'short',
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false,
+                    })} EAT`
+                  : ''}
+              </div>
+              <button
+                type="button"
+                className="primary"
+                style={{ marginTop: 10 }}
+                onClick={() => {
+                  if (externalStageUrl) {
+                    setStageUrl(externalStageUrl);
+                    setStageTitle(externalStageTitle || `${externalTransmission.home} vs ${externalTransmission.away}`);
+                    document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth' });
+                  }
                 }}
               >
+                Play on Live TV stage
+              </button>
+            </div>
+          ) : (
+            <p className="muted" style={{ marginBottom: 12 }}>
+              Tap a fixture on <strong>Now &amp; Upcoming</strong> below — it appears here with kickoff time and plays on the stage.
+            </p>
+          )}
+
+          <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>Kickoff times · Ethiopia (EAT)</h3>
+          <div className="match-list tx-kickoffs">
+            {WEEKEND_FIXTURES.map((f) => {
+              const active =
+                externalTransmission?.id === f.id ||
+                (externalTransmission?.home === f.home_team && externalTransmission?.away === f.away_team);
+              let tstr = '—';
+              try {
+                tstr =
+                  new Date(f.kickoff_eat).toLocaleString('en-GB', {
+                    timeZone: 'Africa/Addis_Ababa',
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                  }) + ' EAT';
+              } catch { /* ignore */ }
+              const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
+              const url = stream?.highlight_url || stream?.stream_url || '';
+              return (
                 <div
-                  className="live-tv-channel__screen"
-                  style={{
-                    display: 'grid',
-                    placeItems: 'center',
-                    minHeight: 120,
-                    background: '#020617',
-                    color: '#94a3b8',
+                  key={f.id}
+                  className={`match-card${active ? ' active' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (url) {
+                      setStageUrl(url);
+                      setStageTitle(`${f.home_team} vs ${f.away_team}`);
+                      const idx = sequence.findIndex((s) => s.url === url);
+                      if (idx >= 0) setChannelIndex(idx);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (url) {
+                        setStageUrl(url);
+                        setStageTitle(`${f.home_team} vs ${f.away_team}`);
+                      }
+                    }
                   }}
                 >
-                  <div style={{ textAlign: 'center', fontSize: 13 }}>
-                    <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>CH {idx + 1}</div>
-                    <div className="live-pulse">LIVE</div>
-                    <div style={{ marginTop: 8 }}>
-                      {stageUrl === stream.playback_url ? '▶ On stage' : 'Tap to put on stage'}
+                  <div className="row">
+                    <div>
+                      <div className="teams">
+                        {f.home_team} vs {f.away_team}
+                      </div>
+                      <div className="meta">
+                        <span className="live-pulse">KICKOFF</span> · {f.venue}
+                      </div>
+                    </div>
+                    <div className="score" style={{ fontSize: '0.95rem', color: '#0ea5e9', fontVariantNumeric: 'tabular-nums' }}>
+                      {tstr}
                     </div>
                   </div>
                 </div>
-                <div className="live-tv-channel__meta">
-                  <strong>{stream.title}</strong>
-                  <small>
-                    Sequential slot {idx + 1} · {formatElapsed(stream.created_at, now)}
-                  </small>
-                </div>
-              </article>
-            ))}
+              );
+            })}
           </div>
           {publishingId && (
             <div className="panel" style={{ marginTop: 16 }}>
