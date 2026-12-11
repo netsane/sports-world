@@ -318,12 +318,34 @@
 .live-tv-shell.is-stage-fill .live-tv-hero__title,
 .live-tv-shell.is-stage-fill .live-tv-hero__glow,
 .live-tv-shell.is-stage-fill .live-tv-stage__list,
-.live-tv-shell.is-stage-fill .seq-nav,
 .live-tv-shell.is-stage-fill .seq-label,
-.live-tv-shell.is-stage-fill .error,
-.live-tv-shell.is-stage-fill .kickoff-overlay,
-.live-tv-shell.is-stage-fill .stage-chip {
+.live-tv-shell.is-stage-fill .error {
   display: none !important;
+}
+.live-tv-shell.is-stage-fill .seq-nav--fs {
+  display: block !important;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  z-index: 1100;
+  margin: 0 !important;
+  width: auto;
+  grid-column: auto !important;
+}
+.live-tv-shell.is-stage-fill .fs-toggle-btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.9));
+  color: #f8fafc;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+}
+.live-tv-shell.is-stage-fill .fs-toggle-btn.is-exit {
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  border-color: rgba(255,255,255,0.3);
 }
 .live-tv-shell.is-stage-fill .live-tv-stage__player {
   position: fixed !important;
@@ -499,4 +521,90 @@ body.stage-fill-lock .live-tv-shell.is-stage-fill ~ *,
 body.stage-fill-lock .page-shell .panel,
 body.stage-fill-lock .page-shell .grid-2 {
   visibility: hidden;
+}
+
+
+/* ===== Dual-axis mobile sliding layout ===== */
+@media (max-width: 900px) {
+  .page-shell.mobile-dash,
+  .live-tv-shell {
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .live-tv-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .live-tv-stage__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 42dvh;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seq-picks {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seq-picks .live-tv-pick {
+    flex: 0 0 auto;
+    min-width: min(78vw, 240px);
+    scroll-snap-align: start;
+  }
+  /* Vertical scroll for transmitting kickoff list */
+  .tx-kickoffs {
+    max-height: 50dvh;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .live-tv-channels--seq {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .live-tv-channels--seq .live-tv-channel {
+    flex: 0 0 auto;
+    min-width: min(70vw, 200px);
+    scroll-snap-align: start;
+  }
+}
+
+.fs-toggle-btn {
+  min-height: 44px;
+  font-weight: 700;
+}
+.fs-toggle-btn.is-exit {
+  background: linear-gradient(180deg, #ef4444, #b91c1c) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+.kickoff-count,
+.tx-countdown {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+.tx-countdown {
+  color: #38bdf8;
 }

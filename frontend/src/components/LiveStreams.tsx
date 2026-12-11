@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { useClock } from '../hooks/useClock';
+import { fmtEat, transmissionTimingLabel, msUntil, formatCountdown } from '../lib/format';
 import { PlayerFrame } from './PlayerFrame';
 import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
@@ -174,10 +175,7 @@ export function LiveStreams({
   const sequence = React.useMemo(() => buildStageSequence(), []);
   const failGuard = useRef(0);
   const [channelIndex, setChannelIndex] = useState(0);
-  const [stageFill, setStageFill] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(max-width: 900px)').matches;
-  });
+  const [stageFill, setStageFill] = useState(false);
   useEffect(() => {
     document.body.classList.toggle('stage-fill-lock', stageFill);
     document.documentElement.classList.toggle('stage-fill-lock', stageFill);
@@ -416,17 +414,16 @@ export function LiveStreams({
           {error && <div className="error">{error}</div>}
           {cameraError && <div className="error">{cameraError}</div>}
           <div className="live-tv-stage" id="live-tv-stage-anchor">
-            {stageFill ? (
-              <button type="button" className="stage-fill-exit" onClick={() => setStageFill(false)}>
-                Exit full screen
+            <div className="seq-nav seq-nav--fs" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
+              <button
+                type="button"
+                className={`seq-btn fs-toggle-btn${stageFill ? ' is-exit' : ' primary'}`}
+                onClick={() => setStageFill((v) => !v)}
+                aria-pressed={stageFill}
+              >
+                {stageFill ? '✕ Exit full screen' : '⛶ Full screen play'}
               </button>
-            ) : (
-              <div className="seq-nav seq-nav--fs" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
-                <button type="button" className="primary seq-btn" onClick={() => setStageFill(true)}>
-                  ⛶ Full screen play
-                </button>
-              </div>
-            )}
+            </div>
             <div className="live-tv-stage__player">
               <PlayerFrame
                 key={stageUrl + String(channelIndex)}
@@ -454,10 +451,14 @@ export function LiveStreams({
                           minute: '2-digit',
                           hour12: false,
                         });
+                        const ahead = msUntil(f.kickoff_eat, now);
                         return (
                           <div key={f.id} className="kickoff-row">
                             <span className="kickoff-match">{f.home_team} vs {f.away_team}</span>
-                            <span className="kickoff-clock">{tstr} EAT</span>
+                            <span className="kickoff-clock">
+                              {tstr} EAT
+                              <em className="kickoff-count">{ahead > 0 ? formatCountdown(ahead) : 'LIVE'}</em>
+                            </span>
                           </div>
                         );
                       } catch {
@@ -467,14 +468,14 @@ export function LiveStreams({
                   </div>
                 </div>
               ) : null}
-              {current?.kind === 'highlight' && current.kickoffEat ? (
+              {current?.kickoffEat ? (
                 <div className="stage-chip">
-                  Kickoff {new Date(current.kickoffEat).toLocaleString('en-GB', {
+                  {new Date(current.kickoffEat).toLocaleString('en-GB', {
                     timeZone: 'Africa/Addis_Ababa',
                     hour: '2-digit',
                     minute: '2-digit',
                     hour12: false,
-                  })} EAT
+                  })} EAT · {transmissionTimingLabel(current.kickoffEat, now)}
                 </div>
               ) : null}
             </div>
@@ -545,7 +546,7 @@ export function LiveStreams({
                       hour: '2-digit',
                       minute: '2-digit',
                       hour12: false,
-                    })} EAT`
+                    })} EAT · ${transmissionTimingLabel(externalTransmission.kickoffEat, now)}`
                   : ''}
               </div>
               <button
@@ -622,8 +623,9 @@ export function LiveStreams({
                         <span className="live-pulse">KICKOFF</span> · {f.venue}
                       </div>
                     </div>
-                    <div className="score" style={{ fontSize: '0.95rem', color: '#0ea5e9', fontVariantNumeric: 'tabular-nums' }}>
-                      {tstr}
+                    <div className="score tx-timing" style={{ fontSize: '0.9rem', color: '#0ea5e9', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>
+                      <div>{tstr}</div>
+                      <div className="tx-countdown">{transmissionTimingLabel(f.kickoff_eat, now)}</div>
                     </div>
                   </div>
                 </div>
