@@ -665,11 +665,11 @@ export function LiveStreams({
         </div>
       </div>
 
-            {true && (
+      {operator && (
         <div className="panel">
           <div className="panel-head">
-            <h2>Broadcast control room · Any Stream Source</h2>
-            <span className="badge">Operator access</span>
+            <h2>Soccer broadcast · Add live channel</h2>
+            <span className="badge">Operator</span>
           </div>
           <div className="panel-body">
             <form className="stream-form" onSubmit={createStream}>
@@ -700,11 +700,9 @@ export function LiveStreams({
                   value={sourceType}
                   onChange={(e) => setSourceType(e.target.value as typeof sourceType)}
                 >
-                  <option value="external">
-                    Any External URL (HLS .m3u8, MP4, WHEP, YouTube, Twitch, Kick, Embed)
-                  </option>
-                  <option value="camera">Webcam / USB camera (WHIP)</option>
-                  <option value="rtsp">IP camera / CCTV (RTSP / RTSPS)</option>
+                  <option value="external">Soccer HLS / stream URL (.m3u8)</option>
+                  <option value="camera">Pitch / stadium camera (WHIP)</option>
+                  <option value="rtsp">Stadium IP camera (RTSP)</option>
                 </select>
               </label>
               {sourceType !== 'camera' && (
