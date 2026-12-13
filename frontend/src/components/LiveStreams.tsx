@@ -247,7 +247,7 @@ export function LiveStreams({
 
   useEffect(() => {
     void load();
-    const t = window.setInterval(() => void load(), 15000);
+    const t = window.setInterval(() => void load(), 60_000);
     return () => window.clearInterval(t);
   }, [load]);
 

@@ -1,11 +1,48 @@
 import type { BootstrapPayload, User } from '../types';
 
 /**
- * Default to relative /api so Vite's proxy handles the backend (no CORS on LAN).
- * Set VITE_API_BASE_URL only when the frontend is deployed separately from the API.
- * Example: VITE_API_BASE_URL=http://192.168.1.112:4001/api
+ * API base resolution:
+ * 1) VITE_API_BASE_URL if set
+ * 2) else relative `/api` (Vite proxy / same-origin deploy)
+ *
+ * Hard rules for browsers:
+ * - Never call http:// from an https:// page (mixed content blocked)
+ * - Never use private LAN hosts when the page is not on that LAN
  */
-const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+function resolveBase(): string {
+  const raw = String(import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+  if (!raw) return '/api';
+
+  if (typeof window !== 'undefined') {
+    const pageHttps = window.location.protocol === 'https:';
+    // Mixed content: HTTPS page + HTTP API → fall back to relative /api
+    if (pageHttps && /^http:\/\//i.test(raw)) {
+      console.warn('[api] Ignoring insecure VITE_API_BASE_URL on HTTPS page; using /api');
+      return '/api';
+    }
+    // Stale LAN IP while page is on another host → prefer relative
+    try {
+      const u = new URL(raw, window.location.origin);
+      const pageHost = window.location.hostname;
+      const apiHost = u.hostname;
+      const isPrivate =
+        /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|localhost|127\.)/i.test(apiHost);
+      if (isPrivate && apiHost !== pageHost && pageHost !== 'localhost' && pageHost !== '127.0.0.1') {
+        console.warn('[api] Ignoring unreachable LAN API host', apiHost, '→ /api');
+        return '/api';
+      }
+    } catch {
+      /* keep raw */
+    }
+  }
+  return raw;
+}
+
+const BASE = resolveBase();
+
+/** After consecutive failures, pause remote calls briefly to avoid console spam. */
+let failCount = 0;
+let pauseUntil = 0;
 
 function token(): string {
   return localStorage.getItem('sw_token') || '';
@@ -15,6 +52,14 @@ export async function api<T = unknown>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  if (Date.now() < pauseUntil) {
+    const err = new Error('API temporarily paused (backend unreachable)') as Error & {
+      status?: number;
+    };
+    err.status = 0;
+    throw err;
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {}),
@@ -24,22 +69,46 @@ export async function api<T = unknown>(
 
   const url = path.startsWith('http') ? path : `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
 
-  const res = await fetch(url, {
-    ...options,
-    headers,
-    body: options.body,
-    credentials: 'include',
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(
-      (data as { message?: string }).message || res.statusText || 'Request failed'
-    ) as Error & { status?: number };
-    err.status = res.status;
+  // Guard absolute http URLs on https pages
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+    const err = new Error('Blocked mixed-content API URL') as Error & { status?: number };
+    err.status = 0;
     throw err;
   }
-  return data as T;
+
+  const ctrl = new AbortController();
+  const timeoutMs = 8000;
+  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers,
+      body: options.body,
+      credentials: 'include',
+      signal: options.signal || ctrl.signal,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      failCount += 1;
+      if (failCount >= 3) pauseUntil = Date.now() + 30_000;
+      const err = new Error(
+        (data as { message?: string }).message || res.statusText || 'Request failed'
+      ) as Error & { status?: number };
+      err.status = res.status;
+      throw err;
+    }
+    failCount = 0;
+    pauseUntil = 0;
+    return data as T;
+  } catch (e) {
+    failCount += 1;
+    if (failCount >= 2) pauseUntil = Date.now() + 30_000;
+    throw e;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function login(
