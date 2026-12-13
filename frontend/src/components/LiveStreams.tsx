@@ -162,6 +162,10 @@ type Props = {
     status?: string;
     league?: string;
   } | null;
+  /** Bumps on every board/history selection so the stage player remounts */
+  externalStageTicket?: number;
+  /** Open full-screen stage when parent selects a fixture */
+  externalRequestFill?: boolean;
 };
 const canOperate = (role = '') =>
   ['admin', 'administrator', 'editor', 'operator'].includes(role.toLowerCase());
@@ -183,6 +187,8 @@ export function LiveStreams({
   externalStageUrl,
   externalStageTitle,
   externalTransmission,
+  externalStageTicket = 0,
+  externalRequestFill = false,
 }: Props) {
   const now = useClock(1000);
   const [streams, setStreams] = useState<Stream[]>([]);
@@ -224,25 +230,21 @@ export function LiveStreams({
 
   // Board selection (Now & Upcoming) → stage + TRANSMITTING panel
   useEffect(() => {
-    if (!externalStageUrl && !externalTransmission) return;
-    // Board selection → NOW PLAYING (live), never archive highlights
-    const liveUrl =
-      sequence.find((s) => s.kind === 'now')?.url ||
-      FALLBACK_FAST_STREAMS[0]?.playback_url ||
-      externalStageUrl ||
-      '';
+    if (!externalStageTicket && !externalStageUrl && !externalTransmission) return;
+    const url = (externalStageUrl && externalStageUrl.trim()) || FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     const title = externalTransmission
-      ? `NOW PLAYING · ${externalTransmission.home} vs ${externalTransmission.away}`
-      : externalStageTitle || 'NOW PLAYING';
-    if (liveUrl) {
-      setStageUrl(liveUrl);
+      ? `SOCCER · ${externalTransmission.home} vs ${externalTransmission.away}`
+      : externalStageTitle || 'SOCCER · NOW PLAYING';
+    if (url) {
+      setStageUrl(url);
       setStageTitle(title);
       setChannelIndex(0);
     }
+    if (externalRequestFill) setStageFill(true);
     window.requestAnimationFrame(() => {
-      document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-  }, [externalStageUrl, externalStageTitle, externalTransmission, sequence]);
+  }, [externalStageTicket, externalStageUrl, externalStageTitle, externalTransmission, externalRequestFill]);
 
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -469,7 +471,7 @@ export function LiveStreams({
             </div>
             <div className="live-tv-stage__player">
               <PlayerFrame
-                key={stageUrl + String(channelIndex)}
+                key={`${stageUrl}::${channelIndex}::${externalStageTicket}`}
                 src={stageUrl}
                 title={stageTitle}
                 autoPlay
@@ -674,9 +676,18 @@ export function LiveStreams({
                   role="button"
                   tabIndex={0}
                   onClick={() => {
-                    setStageUrl(liveUrl);
-                    setStageTitle(`NOW PLAYING · ${f.home_team} vs ${f.away_team}`);
+                    const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
+                    const url =
+                      f.status === 'done'
+                        ? stream?.highlight_url || stream?.stream_url || liveUrl
+                        : stream?.stream_url || liveUrl;
+                    setStageUrl(url || liveUrl);
+                    setStageTitle(`SOCCER · ${f.home_team} vs ${f.away_team}`);
                     setChannelIndex(0);
+                    setStageFill(true);
+                    window.requestAnimationFrame(() => {
+                      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -746,6 +757,10 @@ export function LiveStreams({
                   setStageUrl(a.playUrl);
                   const idx = sequence.findIndex((s) => s.id === a.id);
                   if (idx >= 0) setChannelIndex(idx);
+                  setStageFill(true);
+                  window.requestAnimationFrame(() => {
+                    document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  });
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {

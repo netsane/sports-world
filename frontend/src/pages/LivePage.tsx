@@ -83,8 +83,16 @@ function isLocalEncoderUrl(url?: string | null): boolean {
  * Skip dead local MediaMTX paths (they cause 403/CORS in the browser).
  * Fall back to YouTube highlight, then always-on public live HLS.
  */
-/** Board / now-playing always resolves to a LIVE feed — never past highlights. */
-function playUrlForFixture(_fixtureId?: string, _home?: string, _away?: string): string {
+/** Live/scheduled → live HLS. Finished → match highlight if any, else live. */
+function playUrlForFixture(fixtureId?: string, _home?: string, _away?: string): string {
+  const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId || s.stream_key === fixtureId);
+  const fix = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
+  if (fix?.status === 'live' || fix?.status === 'scheduled' || fix?.status === 'live') {
+    if (stream?.stream_url && !isLocalEncoderUrl(stream.stream_url)) return stream.stream_url;
+    return ALWAYS_ON_LIVE;
+  }
+  if (stream?.highlight_url && !isLocalEncoderUrl(stream.highlight_url)) return stream.highlight_url;
+  if (stream?.stream_url && !isLocalEncoderUrl(stream.stream_url)) return stream.stream_url;
   return ALWAYS_ON_LIVE;
 }
 
@@ -113,33 +121,40 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
     status?: string;
     league?: string;
   } | null>(null);
+  const [stageTicket, setStageTicket] = useState(0);
 
   const mw14Fixtures = useMemo(() => weekendToPlFixtures(), []);
 
   const playFixture = useCallback(
     (fixtureId: string, home: string, away: string, scoreLine?: string) => {
       const url = playUrlForFixture(fixtureId, home, away);
-      setSelectedFixtureId(fixtureId);
-      setStageTitle(`NOW PLAYING · ${home} vs ${away}`);
-      setStageUrl(url || ALWAYS_ON_LIVE);
+      const wk = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
       const asPl = mw14Fixtures.find((m) => m.id === fixtureId);
+      setSelectedFixtureId(fixtureId);
+      setStageTitle(`SOCCER · ${home} vs ${away}`);
+      setStageUrl(url || ALWAYS_ON_LIVE);
+      setStageTicket((n) => n + 1);
       if (asPl) {
         setSelectedPl(asPl);
         onFocusFixture?.(asPl);
       }
-      const wk = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
-      const rawKick = wk?.kickoff_eat || (asPl as { starts_at?: string } | undefined)?.starts_at;
+      const statusLabel =
+        wk?.status === 'live' || asPl?.status === 'Live'
+          ? 'Live'
+          : wk?.status === 'done' || asPl?.status === 'Finished'
+            ? 'Full time'
+            : 'Scheduled';
       setBoardTransmission({
         id: fixtureId,
         home,
         away,
-        kickoffEat: rollKickoffToUpcoming(rawKick) || rawKick,
-        status: /live/i.test(String(asPl?.status || '')) ? 'Live' : 'Now Playing',
+        kickoffEat: wk?.kickoff_eat || asPl?.starts_at || undefined,
+        status: statusLabel,
         league: asPl?.league || wk?.league || 'Premier League',
       });
-      // Bring TRANSMITTING RIGHT NOW into view (kickoffs live there)
+      // Upper stage + full screen play
       window.requestAnimationFrame(() => {
-        document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     },
     [mw14Fixtures, onFocusFixture]
@@ -218,6 +233,8 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
         externalStageUrl={stageUrl}
         externalStageTitle={stageTitle}
         externalTransmission={boardTransmission}
+        externalStageTicket={stageTicket}
+        externalRequestFill
       />
 
       {/* Compact live status strip — no middle highlight cards */}
