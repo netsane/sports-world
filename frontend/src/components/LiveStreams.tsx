@@ -49,6 +49,13 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
   },
 ];
 
+/** Dead local encoder / unusable playback URLs */
+function isBad(url?: string | null): boolean {
+  if (!url || !String(url).trim()) return true;
+  return /localhost|127\.0\.0\.1|:8888|:8554|:8889/i.test(String(url));
+}
+
+
 
 
 type StageChannel = {
