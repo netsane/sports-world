@@ -30,9 +30,11 @@ export function LiveBroadcastRibbon({ onOpenLive }: Props) {
   const refresh = useCallback(async () => {
     try {
       const pl = await fetchFootballLeagues('ALL');
-      setPlLive(pl?.live || pl?.fixtures?.filter((f) => f.status === 'Live') || []);
-      setPlAll(pl.fixtures || []);
-      setSource(pl.source || '');
+      const live = Array.isArray(pl?.live) ? pl.live : [];
+      const fixtures = Array.isArray(pl?.fixtures) ? pl.fixtures : [];
+      setPlLive(live.length ? live : fixtures.filter((f) => f.status === 'Live'));
+      setPlAll(fixtures);
+      setSource(pl?.source || '');
     } catch {
       /* keep previous */
     }

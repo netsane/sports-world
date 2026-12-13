@@ -161,14 +161,11 @@ export function PlayerFrame({
           enableWorker: true,
           lowLatencyMode: true,
           backBufferLength: 30,
-          maxBufferLength: 12,
-          maxMaxBufferLength: 24,
-          liveSyncDurationCount: 2,
-          liveMaxLatencyDurationCount: 6,
+          maxBufferLength: 20,
+          maxMaxBufferLength: 40,
+          liveSyncDurationCount: 3,
           liveDurationInfinity: true,
-          highBufferWatchdogPeriod: 1,
-          nudgeMaxRetry: 5,
-          maxLiveSyncPlaybackRate: 1.5,
+          maxLiveSyncPlaybackRate: 1.2,
           xhrSetup: (xhr: XMLHttpRequest) => {
             try {
               xhr.withCredentials = false;

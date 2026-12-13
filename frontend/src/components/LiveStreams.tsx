@@ -74,29 +74,34 @@ type StageChannel = {
  *  Last Kickoff board — current EAT kickoff schedule overlay
  */
 function buildStageSequence(nowMs = Date.now()): StageChannel[] {
-  const lives: StageChannel[] = FALLBACK_FAST_STREAMS.map((s, i) => ({
-    id: s.id,
-    title: i === 0 ? `NOW PLAYING · ${s.title}` : s.title,
-    url: s.playback_url,
-    kind: (i === 0 ? 'now' : 'live') as 'now' | 'live',
-  }));
+  try {
+    const lives: StageChannel[] = (FALLBACK_FAST_STREAMS || []).map((s, i) => ({
+      id: s.id,
+      title: i === 0 ? `NOW PLAYING · ${s.title}` : s.title,
+      url: s.playback_url,
+      kind: (i === 0 ? 'now' : 'live') as 'now' | 'live',
+    }));
 
-  const rolled = WEEKEND_FIXTURES.map((f) => ({
-    ...f,
-    kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, nowMs) || f.kickoff_eat,
-  })).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+    const rolled = (WEEKEND_FIXTURES || []).map((f) => ({
+      ...f,
+      kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, nowMs) || f.kickoff_eat,
+    })).sort((a, b) => String(a.kickoff_eat || '').localeCompare(String(b.kickoff_eat || '')));
 
-  const nextKick = rolled[0];
-  const kickoff: StageChannel = {
-    id: 'kickoff-board',
-    title: 'LIVE · Today\'s kickoffs (EAT)',
-    url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
-    kind: 'kickoff',
-    kickoffEat: nextKick?.kickoff_eat,
-    fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
-  };
+    const nextKick = rolled[0];
+    const kickoff: StageChannel = {
+      id: 'kickoff-board',
+      title: "LIVE · Today's kickoffs (EAT)",
+      url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
+      kind: 'kickoff',
+      kickoffEat: nextKick?.kickoff_eat,
+      fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
+    };
 
-  return [...lives, kickoff];
+    return lives.length ? [...lives, kickoff] : [kickoff];
+  } catch {
+    const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
+    return [{ id: 'now', title: 'NOW PLAYING', url, kind: 'now' }];
+  }
 }
 
 const PAST_PLAYS_ARCHIVE = [
@@ -182,8 +187,12 @@ export function LiveStreams({
       document.documentElement.classList.remove('stage-fill-lock');
     };
   }, [stageFill]);
-  const [stageUrl, setStageUrl] = useState(() => sequence[0]?.url || '');
-  const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'NOW PLAYING');
+  const [stageUrl, setStageUrl] = useState(
+    () => FALLBACK_FAST_STREAMS[0]?.playback_url || ''
+  );
+  const [stageTitle, setStageTitle] = useState(
+    () => FALLBACK_FAST_STREAMS[0]?.title || 'NOW PLAYING'
+  );
 
   // Board selection (Now & Upcoming) → stage + TRANSMITTING panel
   useEffect(() => {
