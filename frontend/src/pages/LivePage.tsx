@@ -42,23 +42,31 @@ function OddsBlock({ odds }: { odds: PlFixture['odds'] }) {
 }
 
 function weekendToPlFixtures(): PlFixture[] {
-  return WEEKEND_FIXTURES.map((f) => ({
-    id: f.id,
-    league: f.league,
-    league_code: 'PL',
-    home_team: f.home_team,
-    away_team: f.away_team,
-    home_short: f.home_team,
-    away_short: f.away_team,
-    home_score: f.home_score,
-    away_score: f.away_score,
-    status: 'Finished',
-    status_detail: f.summary,
-    starts_at: f.kickoff_eat,
-    venue: f.venue,
-    timezone: 'Africa/Addis_Ababa',
-    odds: null,
-  }));
+  return WEEKEND_FIXTURES.map((f) => {
+    const st =
+      f.status === 'live'
+        ? 'Live'
+        : f.status === 'scheduled'
+          ? 'Scheduled'
+          : 'Finished';
+    return {
+      id: f.id,
+      league: f.league,
+      league_code: 'PL',
+      home_team: f.home_team,
+      away_team: f.away_team,
+      home_short: f.home_team,
+      away_short: f.away_team,
+      home_score: f.status === 'done' ? f.home_score : null,
+      away_score: f.status === 'done' ? f.away_score : null,
+      status: st,
+      status_detail: f.summary,
+      starts_at: f.kickoff_eat,
+      venue: f.venue,
+      timezone: 'Africa/Addis_Ababa',
+      odds: null,
+    };
+  });
 }
 
 /** Public live HLS that is always on (CORS *). Used when local MediaMTX is down. */
@@ -393,7 +401,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             {pl?.message ? <p className="muted">{pl.message}</p> : null}
 
             <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              LIVE now
+              LIVE now · this weekend
             </h3>
             <div className="match-list">
               {liveNow.map((f) => {
@@ -450,7 +458,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             </div>
 
             <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              Upcoming · kickoff in Ethiopia time
+              Upcoming · this weekend · EAT
             </h3>
             <div className="match-list">
               {upcoming.map((f) => {
@@ -503,6 +511,42 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
               {!upcoming.length && !busy ? (
                 <p className="muted">No upcoming fixtures in this filter.</p>
               ) : null}
+            </div>
+
+            <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
+              Last week results · MW14
+            </h3>
+            <div className="match-list">
+              {mw14Fixtures
+                .filter((f) => f.status === 'Finished')
+                .map((f) => (
+                  <div
+                    key={`lw-${f.id}`}
+                    className={`match-card${selectedPl?.id === f.id ? ' active' : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setSelectedPl(f);
+                      onFocusFixture?.(f);
+                      playFixture(f.id, f.home_team, f.away_team, `${f.home_team} vs ${f.away_team}`);
+                    }}
+                  >
+                    <div className="row">
+                      <div>
+                        <div className="teams">
+                          {f.home_team} {f.home_score ?? '–'}–{f.away_score ?? '–'} {f.away_team}
+                        </div>
+                        <div className="meta">
+                          FT · {f.league}
+                          {f.starts_at ? ` · ${fmtEat(f.starts_at)}` : ''}
+                        </div>
+                      </div>
+                      <div className="score" style={{ fontSize: '1.1rem' }}>
+                        {f.home_score ?? '–'}–{f.away_score ?? '–'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
         </div>

@@ -171,10 +171,10 @@ export function LiveStreams({
   const minuteBucket = Math.floor(now / 60000);
   const sequence = React.useMemo(() => buildStageSequence(now), [minuteBucket]);
   const currentKickoffs = React.useMemo(() => {
-    return WEEKEND_FIXTURES.map((f) => ({
-      ...f,
-      kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, now) || f.kickoff_eat,
-    })).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+    // Last week: keep real kickoff times. This weekend: live schedule as stored.
+    return [...WEEKEND_FIXTURES].sort((a, b) =>
+      String(a.kickoff_eat).localeCompare(String(b.kickoff_eat))
+    );
   }, [minuteBucket]);
   const failGuard = useRef(0);
   const [channelIndex, setChannelIndex] = useState(0);
@@ -596,7 +596,9 @@ export function LiveStreams({
             </p>
           )}
 
-          <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>Kickoff times · Ethiopia (EAT)</h3>
+          <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>
+            This weekend &amp; last week · Kickoffs (EAT)
+          </h3>
           <div className="match-list tx-kickoffs">
             {currentKickoffs.map((f) => {
               const active =

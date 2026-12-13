@@ -12,8 +12,9 @@ export interface WeekendFixture {
   summary: string;
   venue: string;
   kickoff_eat: string;
-  status: 'done';
+  status: 'done' | 'scheduled' | 'live';
   stream_key: string;
+  window?: 'last_week' | 'this_weekend';
 }
 
 export interface WeekendStream {
@@ -210,8 +211,120 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Tottenham Hotspur Stadium, London",
     kickoff_eat: "2026-12-06T19:30:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-tot-ars"
+    stream_key: "pl-mw14-tot-ars",
+    window: "last_week"
   }
+  ,
+  // —— This weekend (MW15) · 12–14 Dec 2026 EAT ——
+  {
+    id: "pl-mw15-01",
+    match_day: "Saturday, Dec 13, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Arsenal",
+    away_team: "Wolverhampton",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Kickoff window · Emirates Stadium.",
+    venue: "Emirates Stadium, London",
+    kickoff_eat: "2026-12-13T15:30:00+03:00",
+    status: "live",
+    stream_key: "pl-mw15-ars-wol",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw15-02",
+    match_day: "Saturday, Dec 13, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Liverpool",
+    away_team: "Brighton & Hove Albion",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Anfield · Matchday 15.",
+    venue: "Anfield, Liverpool",
+    kickoff_eat: "2026-12-13T18:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw15-liv-bha",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw15-03",
+    match_day: "Saturday, Dec 13, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Manchester City",
+    away_team: "Crystal Palace",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Etihad Stadium · MW15.",
+    venue: "Etihad Stadium, Manchester",
+    kickoff_eat: "2026-12-13T18:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw15-mci-cry",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw15-04",
+    match_day: "Saturday, Dec 13, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Chelsea",
+    away_team: "Everton",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Stamford Bridge · evening kickoff.",
+    venue: "Stamford Bridge, London",
+    kickoff_eat: "2026-12-13T20:30:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw15-che-eve",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw15-05",
+    match_day: "Sunday, Dec 14, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Tottenham Hotspur",
+    away_team: "Newcastle United",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Tottenham Hotspur Stadium · Sunday fixture.",
+    venue: "Tottenham Hotspur Stadium, London",
+    kickoff_eat: "2026-12-14T17:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw15-tot-new",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw15-06",
+    match_day: "Sunday, Dec 14, 2026",
+    event_week: "15 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Aston Villa",
+    away_team: "Manchester United",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Villa Park · late Sunday kickoff.",
+    venue: "Villa Park, Birmingham",
+    kickoff_eat: "2026-12-14T19:30:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw15-avl-mun",
+    window: "this_weekend"
+  }
+
 ];
 
 export const WEEKEND_STREAMS: WeekendStream[] = [
@@ -345,6 +458,86 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/10jMu8-7u8LuBrpy_768x432.jpg",
     status: "replay"
   }
+  ,
+  {
+    stream_key: "pl-mw15-ars-wol",
+    fixture_id: "pl-mw15-01",
+    title: "Arsenal vs Wolves — Emirates LIVE",
+    fixture_label: "Arsenal vs Wolverhampton",
+    match_day: "Saturday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw15-liv-bha",
+    fixture_id: "pl-mw15-02",
+    title: "Liverpool vs Brighton — Anfield",
+    fixture_label: "Liverpool vs Brighton",
+    match_day: "Saturday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw15-mci-cry",
+    fixture_id: "pl-mw15-03",
+    title: "Man City vs Crystal Palace — Etihad",
+    fixture_label: "Manchester City vs Crystal Palace",
+    match_day: "Saturday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
+    fallback_url: "",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw15-che-eve",
+    fixture_id: "pl-mw15-04",
+    title: "Chelsea vs Everton — Stamford Bridge",
+    fixture_label: "Chelsea vs Everton",
+    match_day: "Saturday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw15-tot-new",
+    fixture_id: "pl-mw15-05",
+    title: "Spurs vs Newcastle — TH Stadium",
+    fixture_label: "Tottenham vs Newcastle",
+    match_day: "Sunday, Dec 14, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw15-avl-mun",
+    fixture_id: "pl-mw15-06",
+    title: "Aston Villa vs Man United — Villa Park",
+    fixture_label: "Aston Villa vs Manchester United",
+    match_day: "Sunday, Dec 14, 2026",
+    competition: "Premier League",
+    stream_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
+    fallback_url: "",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
+    poster_url: "",
+    status: "live"
+  }
+
 ];
 
 export const WEEKEND_HIGHLIGHTS: WeekendHighlight[] = [
@@ -449,3 +642,13 @@ export const WEEKEND_HIGHLIGHTS: WeekendHighlight[] = [
     summary: "Kudus scissor-kick opener cancelled out by Gabriel header. Arsenal remain top after the North London derby."
   }
 ];
+
+
+/** Last week results (MW14) + this weekend (MW15) helpers */
+export const LAST_WEEK_FIXTURES = WEEKEND_FIXTURES.filter(
+  (f) => f.window === 'last_week' || f.event_week.startsWith('14') || f.status === 'done'
+);
+export const THIS_WEEKEND_FIXTURES = WEEKEND_FIXTURES.filter(
+  (f) => f.window === 'this_weekend' || f.event_week.startsWith('15')
+);
+export const SCHEDULE_BOARD_FIXTURES = WEEKEND_FIXTURES;
