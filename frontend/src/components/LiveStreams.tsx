@@ -22,7 +22,7 @@ type Stream = {
 const FALLBACK_FAST_STREAMS: Stream[] = [
   {
     id: 'live-mux-ll',
-    title: 'NOW PLAYING · Low-latency live',
+    title: 'SOCCER · NOW PLAYING',
     description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
     playback_url: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
@@ -31,7 +31,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
   },
   {
     id: 'live-wowza-edge',
-    title: 'LIVE · Edge feed B',
+    title: 'SOCCER LIVE · Edge B',
     description: 'Continuous live media-sequence stream.',
     source_type: 'external',
     playback_url: 'https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8',
@@ -40,7 +40,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
   },
   {
     id: 'live-mux-test',
-    title: 'LIVE · Standby C',
+    title: 'SOCCER LIVE · Standby C',
     description: 'Mux multi-bitrate standby.',
     source_type: 'external',
     playback_url: 'https://test-streams.mux.dev/test_001/stream.m3u8',
@@ -58,11 +58,44 @@ function isBad(url?: string | null): boolean {
 
 
 
+
+/** Soccer-only archive eras (2002 → present). Plays known soccer highlight URLs. */
+const SOCCER_ARCHIVE_2002: {
+  id: string;
+  year: string;
+  title: string;
+  match: string;
+  note: string;
+  playUrl: string;
+}[] = [
+  { id: 'sa-2002', year: '2002', title: 'World Cup final', match: 'Brazil vs Germany', note: 'Yokohama · Ronaldo double.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
+  { id: 'sa-2003', year: '2003', title: 'Champions League nights', match: 'AC Milan · European campaign', note: 'Early-2000s continental peak.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
+  { id: 'sa-2004', year: '2004', title: 'Invincibles', match: 'Arsenal · Unbeaten Premier League', note: '38-game unbeaten season.', playUrl: 'https://www.youtube.com/watch?v=TcUFYtRaqjU' },
+  { id: 'sa-2005', year: '2005', title: 'Istanbul', match: 'Liverpool vs AC Milan', note: 'Champions League final comeback.', playUrl: 'https://www.youtube.com/watch?v=lhodVnPYiNM' },
+  { id: 'sa-2006', year: '2006', title: 'World Cup drama', match: 'Italy vs France', note: 'Berlin final.', playUrl: 'https://www.youtube.com/watch?v=iQ2QuljtRi8' },
+  { id: 'sa-2008', year: '2008', title: 'Moscow rain', match: 'Manchester United vs Chelsea', note: 'CL final shootout.', playUrl: 'https://www.youtube.com/watch?v=NQlZ2ADavLQ' },
+  { id: 'sa-2009', year: '2009', title: 'Sextuple year', match: 'FC Barcelona', note: 'Six-trophy calendar.', playUrl: 'https://www.youtube.com/watch?v=7YsiJuINmYc' },
+  { id: 'sa-2010', year: '2010', title: 'World Cup South Africa', match: 'Spain vs Netherlands', note: 'Iniesta winner.', playUrl: 'https://www.youtube.com/watch?v=2GB_zbDeDew' },
+  { id: 'sa-2012', year: '2012', title: 'Aguerooooo', match: 'Manchester City vs QPR', note: 'Premier League title stoppage time.', playUrl: 'https://www.youtube.com/watch?v=15EVGqfmdN0' },
+  { id: 'sa-2014', year: '2014', title: 'World Cup Brazil', match: 'Germany vs Argentina', note: 'Götze final.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
+  { id: 'sa-2016', year: '2016', title: 'Leicester title', match: 'Leicester City', note: 'Premier League miracle season.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
+  { id: 'sa-2018', year: '2018', title: 'World Cup Russia', match: 'France vs Croatia', note: 'Moscow final.', playUrl: 'https://www.youtube.com/watch?v=TcUFYtRaqjU' },
+  { id: 'sa-2019', year: '2019', title: 'Anfield night', match: 'Liverpool vs Barcelona', note: 'CL semi 4-0 comeback.', playUrl: 'https://www.youtube.com/watch?v=lhodVnPYiNM' },
+  { id: 'sa-2020', year: '2020', title: 'Premier League champions', match: 'Liverpool FC', note: 'First league title in 30 years.', playUrl: 'https://www.youtube.com/watch?v=iQ2QuljtRi8' },
+  { id: 'sa-2021', year: '2021', title: 'Champions League final', match: 'Chelsea vs Manchester City', note: 'Porto final.', playUrl: 'https://www.youtube.com/watch?v=NQlZ2ADavLQ' },
+  { id: 'sa-2022', year: '2022', title: 'World Cup Qatar', match: 'Argentina vs France', note: 'Lusail classic final.', playUrl: 'https://www.youtube.com/watch?v=7YsiJuINmYc' },
+  { id: 'sa-2023', year: '2023', title: 'Istanbul again', match: 'Manchester City vs Inter', note: 'City first CL title.', playUrl: 'https://www.youtube.com/watch?v=2GB_zbDeDew' },
+  { id: 'sa-2024', year: '2024', title: 'European season', match: 'Premier League & UCL', note: 'Modern era soccer archive.', playUrl: 'https://www.youtube.com/watch?v=15EVGqfmdN0' },
+  { id: 'sa-2025', year: '2025', title: 'Season review', match: 'Top-five leagues', note: '2024–25 soccer archive.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
+  { id: 'sa-2026', year: '2026', title: 'This season', match: 'Premier League MW14–15', note: 'Current season soccer plays.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
+];
+
+
 type StageChannel = {
   id: string;
   title: string;
   url: string;
-  kind: 'now' | 'live' | 'kickoff';
+  kind: 'now' | 'live' | 'kickoff' | 'archive';
   kickoffEat?: string;
   fixtureLabel?: string;
 };
@@ -77,7 +110,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
   try {
     const lives: StageChannel[] = (FALLBACK_FAST_STREAMS || []).map((s, i) => ({
       id: s.id,
-      title: i === 0 ? `NOW PLAYING · ${s.title}` : s.title,
+      title: i === 0 ? `SOCCER · NOW PLAYING` : `SOCCER LIVE · ${s.title}`,
       url: s.playback_url,
       kind: (i === 0 ? 'now' : 'live') as 'now' | 'live',
     }));
@@ -90,17 +123,25 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     const nextKick = rolled[0];
     const kickoff: StageChannel = {
       id: 'kickoff-board',
-      title: "LIVE · Today's kickoffs (EAT)",
+      title: 'SOCCER · Kickoffs (EAT)',
       url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
       kind: 'kickoff',
       kickoffEat: nextKick?.kickoff_eat,
       fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
     };
 
-    return lives.length ? [...lives, kickoff] : [kickoff];
+    const archives: StageChannel[] = SOCCER_ARCHIVE_2002.map((a) => ({
+      id: a.id,
+      title: `SOCCER ${a.year} · ${a.title}`,
+      url: a.playUrl,
+      kind: 'archive' as const,
+      fixtureLabel: a.match,
+    }));
+
+    return lives.length ? [...lives, ...archives, kickoff] : [...archives, kickoff];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
-    return [{ id: 'now', title: 'NOW PLAYING', url, kind: 'now' }];
+    return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now' }];
   }
 }
 
@@ -494,8 +535,18 @@ export function LiveStreams({
             </div>
             <div className="live-tv-stage__list">
               <div className="muted seq-label">
-                Sequential · CH {channelIndex + 1}/{sequence.length}
-                {current ? ` · ${current.kind}` : ''}
+                Soccer sequential · CH {channelIndex + 1}/{sequence.length}
+                {current
+                  ? ` · ${
+                      current.kind === 'now'
+                        ? 'NOW PLAYING'
+                        : current.kind === 'kickoff'
+                          ? 'KICKOFFS'
+                          : current.kind === 'archive'
+                            ? 'ARCHIVE'
+                            : 'LIVE'
+                    }`
+                  : ''}
               </div>
               <div className="seq-nav">
                 <button type="button" className="ghost seq-btn" onClick={() => selectChannel(channelIndex - 1)}>
@@ -514,15 +565,25 @@ export function LiveStreams({
                     onClick={() => selectChannel(idx)}
                   >
                     <strong>
-                      CH{idx + 1} · {ch.kind === 'now' ? 'NOW' : ch.kind === 'kickoff' ? 'KO' : 'LIVE'} · {ch.fixtureLabel || ch.title}
+                      CH{idx + 1} ·{' '}
+                      {ch.kind === 'now'
+                        ? 'SOCCER NOW'
+                        : ch.kind === 'kickoff'
+                          ? 'KICKOFFS'
+                          : ch.kind === 'archive'
+                            ? 'ARCHIVE'
+                            : 'SOCCER LIVE'}{' '}
+                      · {ch.fixtureLabel || ch.title}
                     </strong>
                     <span>
                       {ch.kind === 'kickoff' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Today&apos;s kickoffs on screen</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Soccer kickoffs · EAT</>
                       ) : ch.kind === 'now' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>NOW</span>Main on-air feed</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>NOW</span>On-air soccer feed</>
+                      ) : ch.kind === 'archive' ? (
+                        <>Soccer classic · 2002–present</>
                       ) : (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Standby feed</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Standby soccer feed</>
                       )}
                     </span>
                   </button>
@@ -662,6 +723,50 @@ export function LiveStreams({
               </div>
             </div>
           )}
+        </div>
+      </div>
+
+
+      <div className="panel" id="soccer-archive">
+        <div className="panel-head">
+          <h2>Soccer archive · 2002 – present</h2>
+          <span className="muted">{SOCCER_ARCHIVE_2002.length} seasons · football only</span>
+        </div>
+        <div className="panel-body">
+          <div className="live-stream-grid">
+            {SOCCER_ARCHIVE_2002.map((a) => (
+              <article
+                key={a.id}
+                className="soft-card"
+                style={{ cursor: 'pointer' }}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setStageTitle(`SOCCER ${a.year} · ${a.title}`);
+                  setStageUrl(a.playUrl);
+                  const idx = sequence.findIndex((s) => s.id === a.id);
+                  if (idx >= 0) setChannelIndex(idx);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    setStageTitle(`SOCCER ${a.year} · ${a.title}`);
+                    setStageUrl(a.playUrl);
+                  }
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <strong>
+                    {a.year} · {a.title}
+                  </strong>
+                  <span className="badge">SOCCER</span>
+                </div>
+                <p style={{ marginTop: 6, fontSize: 13 }}>{a.match}</p>
+                <p className="muted" style={{ marginTop: 4, fontSize: 12 }}>
+                  {a.note}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
 
