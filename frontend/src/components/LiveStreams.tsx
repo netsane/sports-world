@@ -104,18 +104,6 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
   }
 }
 
-const PAST_PLAYS_ARCHIVE = [
-  { id: 'pp-2002', year: '2002', title: '2002 World Cup & European Showdown', match: 'Real Madrid vs Leverkusen / Brazil vs Germany', note: 'Early-2000s classic highlight & full replay index.' },
-  { id: 'pp-2004', year: '2004', title: '2003–04 Invincibles Finale Play', match: 'Arsenal FC · 38-Match Unbeaten Run', note: 'Historic unbeaten league campaign archive play.' },
-  { id: 'pp-2005', year: '2005', title: '2005 Istanbul Night Comeback', match: 'Liverpool FC vs AC Milan', note: 'Second-half comeback & penalty shootout classic.' },
-  { id: 'pp-2008', year: '2008', title: '2008 Moscow European Night', match: 'Manchester United vs Chelsea', note: 'Champions League final & rain-soaked shootout.' },
-  { id: 'pp-2009', year: '2009', title: '2009 Sextuple & Tactical Peak', match: 'FC Barcelona · Domestic & Continental Sweep', note: 'Six-trophy calendar year archive highlight.' },
-  { id: 'pp-2010', year: '2010', title: '2010 Continental Treble Play', match: 'Inter Milan · Serie A, Coppa & UCL', note: 'Complete treble run chronicle.' },
-  { id: 'pp-2012', year: '2012', title: '2011–12 Final-Day Drama', match: 'Manchester City vs QPR', note: 'Stoppage-time championship decider.' },
-  { id: 'pp-2020', year: '2020', title: '2020 Title & Bubble Crown', match: 'Liverpool FC & LA Lakers', note: '2020 championship plays & highlights.' },
-  { id: 'pp-2023', year: '2023', title: '2023 Treble & Continental Glory', match: 'Manchester City & Saint George SC', note: '2022–23 treble & domestic title plays.' },
-  { id: 'pp-2026', year: '2026', title: '2026 Live & Archive Showreel', match: 'Global Football, NBA & Multi-Sport', note: 'Current season live plays & archive reels.' },
-];
 
 type Props = {
   events: SportEvent[];
@@ -167,7 +155,6 @@ export function LiveStreams({
   const [busy, setBusy] = useState(false);
   const [publishingId, setPublishingId] = useState('');
   const [cameraError, setCameraError] = useState('');
-  const [pastSearch, setPastSearch] = useState('');
   const minuteBucket = Math.floor(now / 60000);
   const sequence = React.useMemo(() => buildStageSequence(now), [minuteBucket]);
   const currentKickoffs = React.useMemo(() => {
@@ -415,7 +402,7 @@ export function LiveStreams({
         <div className="live-tv-hero__glow" />
         <div className="live-tv-hero__body">
           <div className="live-tv-hero__title">
-            <h2>Live TV · Match stage</h2>
+            <h2>Soccer Live · Match stage</h2>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="live-tv-pill">On air</span>
               <span className="subsec-stream-pill">
@@ -549,7 +536,7 @@ export function LiveStreams({
       <div className="panel" id="transmitting-now">
         <div className="panel-head">
           <h2>
-            <span className="live-pulse">TRANSMITTING RIGHT NOW</span> · Live TV Channels
+            <span className="live-pulse">TRANSMITTING RIGHT NOW</span> · Soccer Live Channels
           </h2>
           <span className="muted">Kickoffs · EAT</span>
         </div>
@@ -678,41 +665,7 @@ export function LiveStreams({
         </div>
       </div>
 
-      <div className="panel">
-        <div className="panel-head">
-          <h2>Sports World uploads · Replay & highlights</h2>
-          <span className="muted">{media.length} saved videos</span>
-        </div>
-        <div className="panel-body">
-          {media.length === 0 ? (
-            <p className="muted">
-              No uploaded videos are registered in the media library yet.
-            </p>
-          ) : (
-            <div className="live-stream-grid">
-              {media.map((item) => (
-                <article className="live-stream-card" key={`media-${item.id}`}>
-                  <div className="live-stream-screen">
-                    <PlayerFrame src={item.url} title={item.title} autoPlay />
-                  </div>
-                  <div className="live-stream-info">
-                    <div className="live-stream-title">
-                      <strong>{item.title}</strong>
-                      <span className="badge">{(item.kind || 'REPLAY').toUpperCase()}</span>
-                    </div>
-                    <small className="muted">
-                      {item.sport_name || 'Sports World'}
-                      {item.duration_sec ? ` · ${item.duration_sec}s` : ''}
-                    </small>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {true && (
+            {true && (
         <div className="panel">
           <div className="panel-head">
             <h2>Broadcast control room · Any Stream Source</h2>
@@ -788,96 +741,6 @@ export function LiveStreams({
 
       {/* roomy stage removed — hero Live TV is the single stage */}
 
-      {/* Past Plays All (2002–Present) */}
-      <div className="panel">
-        <div className="panel-head">
-          <h2>Past Plays All · Complete Archive (2002–Present)</h2>
-          <span className="muted">
-            {PAST_PLAYS_ARCHIVE.length} classic eras + {events.length} catalog matches
-          </span>
-        </div>
-        <div className="panel-body">
-          <div className="controls wrap">
-            <input
-              placeholder="Filter all past plays by year, club, match, or highlight…"
-              value={pastSearch}
-              onChange={(e) => setPastSearch(e.target.value)}
-            />
-          </div>
-          <div className="live-stream-grid">
-            {PAST_PLAYS_ARCHIVE.filter((p) => {
-              const q = pastSearch.trim().toLowerCase();
-              if (!q) return true;
-              return `${p.year} ${p.title} ${p.match} ${p.note}`.toLowerCase().includes(q);
-            }).map((p) => (
-              <article
-                key={p.id}
-                className="soft-card"
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  setStageTitle(`${p.year} · ${p.title}`);
-                  // Prefer a real MW14 highlight so bottom cards always play something valid
-                  const pick = WEEKEND_STREAMS[Math.abs(p.year.charCodeAt(0)) % WEEKEND_STREAMS.length];
-                  setStageUrl(pick?.highlight_url || pick?.stream_url || 'https://www.youtube.com/watch?v=rnMOttMTmdw');
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <strong>{p.year} · {p.title}</strong>
-                  <span className="badge">{p.year}</span>
-                </div>
-                <p style={{ marginTop: 6, fontSize: 13 }}>{p.match}</p>
-                <p className="muted" style={{ marginTop: 4, fontSize: 12 }}>{p.note}</p>
-              </article>
-            ))}
-          </div>
-          {events.length > 0 ? (
-            <div style={{ marginTop: 14 }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>All Seeded Past &amp; Catalog Match Plays ({events.length})</h3>
-              <div className="live-stream-grid">
-                {events
-                  .filter((ev) => {
-                    const q = pastSearch.trim().toLowerCase();
-                    if (!q) return true;
-                    return `${ev.title || ''} ${ev.home_team || ''} ${ev.away_team || ''} ${ev.venue || ''} ${ev.summary || ''}`
-                      .toLowerCase()
-                      .includes(q);
-                  })
-                  .map((ev) => (
-                    <article
-                      key={`past-ev-${ev.id}`}
-                      className="soft-card"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => {
-                        setStageTitle(`${ev.home_team || ev.title} ${ev.away_team ? `vs ${ev.away_team}` : ''}`);
-                        const byTeam = WEEKEND_STREAMS.find(
-                          (s) =>
-                            (ev.home_team && s.fixture_label.includes(ev.home_team)) ||
-                            (ev.away_team && s.fixture_label.includes(ev.away_team)) ||
-                            (ev.title && s.title.includes(ev.title))
-                        );
-                        const url =
-                          ev.stream_url ||
-                          ev.highlight_url ||
-                          byTeam?.highlight_url ||
-                          byTeam?.stream_url ||
-                          WEEKEND_STREAMS[0]?.highlight_url ||
-                          'https://www.youtube.com/watch?v=NQlZ2ADavLQ';
-                        setStageUrl(url);
-                      }}
-                    >
-                      <strong>{ev.home_team || ev.title} {ev.away_team ? `vs ${ev.away_team}` : ''}</strong>
-                      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                        {ev.status} · {ev.home_score ?? 0}:{ev.away_score ?? 0} · {ev.venue || 'Stadium'}
-                      </div>
-                      {ev.summary ? <p style={{ marginTop: 6, fontSize: 12 }}>{ev.summary}</p> : null}
-                    </article>
-                  ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-    </section>
+          </section>
   );
 }

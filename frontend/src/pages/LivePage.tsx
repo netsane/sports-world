@@ -224,7 +224,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
       <div className="panel" style={{ marginTop: 12 }}>
         <div className="panel-head">
           <h2>
-            <span className="live-pulse">LIVE TRANSMISSIONS</span>
+            <span className="live-pulse">SOCCER LIVE</span>
           </h2>
           <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
             Ethiopia {fmtEatTime(now)} · UTC {new Date(now).toISOString().slice(11, 19)}
