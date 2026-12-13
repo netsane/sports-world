@@ -6,7 +6,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { useData } from '../context/DataContext';
 import { useClock } from '../hooks/useClock';
 import { fetchFootballLeagues, type PlFixture, type PlLivePayload } from '../lib/api';
-import { fmtDateTime, fmtEat, fmtEatTime, localInZone } from '../lib/format';
+import { fmtDateTime, fmtEat, fmtEatTime, localInZone, rollKickoffToUpcoming } from '../lib/format';
 import { resolveFixtureVisual } from '../lib/sportResources';
 import {
   WEEKEND_FIXTURES,
@@ -75,26 +75,8 @@ function isLocalEncoderUrl(url?: string | null): boolean {
  * Skip dead local MediaMTX paths (they cause 403/CORS in the browser).
  * Fall back to YouTube highlight, then always-on public live HLS.
  */
-function playUrlForFixture(fixtureId: string, home?: string, away?: string): string {
-  const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId);
-  if (stream?.stream_url && !isLocalEncoderUrl(stream.stream_url)) return stream.stream_url;
-  if (stream?.highlight_url) return stream.highlight_url;
-  const hl = WEEKEND_HIGHLIGHTS.find((h) => h.fixture_id === fixtureId);
-  if (hl?.video_url) return hl.video_url;
-  if (home) {
-    const byTeam = WEEKEND_STREAMS.find(
-      (s) => s.fixture_label.includes(home) || s.title.includes(home)
-    );
-    if (byTeam?.stream_url && !isLocalEncoderUrl(byTeam.stream_url)) return byTeam.stream_url;
-    if (byTeam?.highlight_url) return byTeam.highlight_url;
-  }
-  if (away) {
-    const byTeam = WEEKEND_STREAMS.find(
-      (s) => s.fixture_label.includes(away) || s.title.includes(away)
-    );
-    if (byTeam?.stream_url && !isLocalEncoderUrl(byTeam.stream_url)) return byTeam.stream_url;
-    if (byTeam?.highlight_url) return byTeam.highlight_url;
-  }
+/** Board / now-playing always resolves to a LIVE feed — never past highlights. */
+function playUrlForFixture(_fixtureId?: string, _home?: string, _away?: string): string {
   return ALWAYS_ON_LIVE;
 }
 
@@ -130,20 +112,21 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
     (fixtureId: string, home: string, away: string, scoreLine?: string) => {
       const url = playUrlForFixture(fixtureId, home, away);
       setSelectedFixtureId(fixtureId);
-      setStageTitle(scoreLine || `${home} vs ${away}`);
-      setStageUrl(url || '');
+      setStageTitle(`NOW PLAYING · ${home} vs ${away}`);
+      setStageUrl(url || ALWAYS_ON_LIVE);
       const asPl = mw14Fixtures.find((m) => m.id === fixtureId);
       if (asPl) {
         setSelectedPl(asPl);
         onFocusFixture?.(asPl);
       }
       const wk = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
+      const rawKick = wk?.kickoff_eat || (asPl as { starts_at?: string } | undefined)?.starts_at;
       setBoardTransmission({
         id: fixtureId,
         home,
         away,
-        kickoffEat: wk?.kickoff_eat || (asPl as { starts_at?: string } | undefined)?.starts_at,
-        status: asPl?.status || wk?.status || 'Upcoming',
+        kickoffEat: rollKickoffToUpcoming(rawKick) || rawKick,
+        status: /live/i.test(String(asPl?.status || '')) ? 'Live' : 'Now Playing',
         league: asPl?.league || wk?.league || 'Premier League',
       });
       // Bring TRANSMITTING RIGHT NOW into view (kickoffs live there)

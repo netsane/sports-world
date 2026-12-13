@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { useClock } from '../hooks/useClock';
-import { fmtEat, transmissionTimingLabel, msUntil, formatCountdown } from '../lib/format';
+import { transmissionTimingLabel, msUntil, formatCountdown, rollKickoffToUpcoming } from '../lib/format';
 import { PlayerFrame } from './PlayerFrame';
 import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
@@ -66,46 +66,41 @@ type StageChannel = {
   id: string;
   title: string;
   url: string;
-  kind: 'highlight' | 'live' | 'kickoff';
+  kind: 'now' | 'live' | 'kickoff';
   kickoffEat?: string;
   fixtureLabel?: string;
 };
 
-/** Ordered stage playlist: highlights first → live feeds → last = kickoff clock channel */
-function buildStageSequence(): StageChannel[] {
-  const highlights: StageChannel[] = WEEKEND_STREAMS.map((s, i) => {
-    const fix = WEEKEND_FIXTURES.find((f) => f.id === s.fixture_id || f.stream_key === s.stream_key);
-    return {
-      id: `hl-${s.stream_key || i}`,
-      title: `${s.fixture_label || s.title} · Highlight`,
-      url: s.highlight_url || s.stream_url,
-      kind: 'highlight' as const,
-      kickoffEat: fix?.kickoff_eat,
-      fixtureLabel: s.fixture_label,
-    };
-  }).filter((c) => c.url && !/localhost|127\.0\.0\.1|:8888/i.test(c.url));
-
-  const lives: StageChannel[] = FALLBACK_FAST_STREAMS.map((s) => ({
+/**
+ * Basic live streaming playlist (no past highlights on air):
+ *  CH1  Now Playing  — primary live feed
+ *  CH2+ Live channels — standby live HLS
+ *  Last Kickoff board — current EAT kickoff schedule overlay
+ */
+function buildStageSequence(nowMs = Date.now()): StageChannel[] {
+  const lives: StageChannel[] = FALLBACK_FAST_STREAMS.map((s, i) => ({
     id: s.id,
-    title: s.title,
+    title: i === 0 ? `NOW PLAYING · ${s.title}` : s.title,
     url: s.playback_url,
-    kind: 'live' as const,
+    kind: (i === 0 ? 'now' : 'live') as 'now' | 'live',
   }));
 
-  // Last slot: live kickoff board (still plays a live HLS under the overlay)
-  const nextKick = [...WEEKEND_FIXTURES].sort((a, b) =>
-    String(a.kickoff_eat).localeCompare(String(b.kickoff_eat))
-  )[0];
+  const rolled = WEEKEND_FIXTURES.map((f) => ({
+    ...f,
+    kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, nowMs) || f.kickoff_eat,
+  })).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+
+  const nextKick = rolled[0];
   const kickoff: StageChannel = {
     id: 'kickoff-board',
-    title: 'LIVE · Kickoff times (EAT)',
+    title: 'LIVE · Today\'s kickoffs (EAT)',
     url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
     kind: 'kickoff',
     kickoffEat: nextKick?.kickoff_eat,
     fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
   };
 
-  return [...highlights, ...lives, kickoff];
+  return [...lives, kickoff];
 }
 
 const PAST_PLAYS_ARCHIVE = [
@@ -172,7 +167,14 @@ export function LiveStreams({
   const [publishingId, setPublishingId] = useState('');
   const [cameraError, setCameraError] = useState('');
   const [pastSearch, setPastSearch] = useState('');
-  const sequence = React.useMemo(() => buildStageSequence(), []);
+  const minuteBucket = Math.floor(now / 60000);
+  const sequence = React.useMemo(() => buildStageSequence(now), [minuteBucket]);
+  const currentKickoffs = React.useMemo(() => {
+    return WEEKEND_FIXTURES.map((f) => ({
+      ...f,
+      kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, now) || f.kickoff_eat,
+    })).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+  }, [minuteBucket]);
   const failGuard = useRef(0);
   const [channelIndex, setChannelIndex] = useState(0);
   const [stageFill, setStageFill] = useState(false);
@@ -185,21 +187,29 @@ export function LiveStreams({
     };
   }, [stageFill]);
   const [stageUrl, setStageUrl] = useState(() => sequence[0]?.url || '');
-  const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'Highlights');
+  const [stageTitle, setStageTitle] = useState(() => sequence[0]?.title || 'NOW PLAYING');
 
   // Board selection (Now & Upcoming) → stage + TRANSMITTING panel
   useEffect(() => {
-    if (externalStageUrl && externalStageUrl.trim()) {
-      setStageUrl(externalStageUrl);
-      if (externalStageTitle) setStageTitle(externalStageTitle);
-      const idx = sequence.findIndex((s) => s.url === externalStageUrl);
-      if (idx >= 0) setChannelIndex(idx);
-      // Scroll TRANSMITTING block into view so the selection is visible
-      window.requestAnimationFrame(() => {
-        document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+    if (!externalStageUrl && !externalTransmission) return;
+    // Board selection → NOW PLAYING (live), never archive highlights
+    const liveUrl =
+      sequence.find((s) => s.kind === 'now')?.url ||
+      FALLBACK_FAST_STREAMS[0]?.playback_url ||
+      externalStageUrl ||
+      '';
+    const title = externalTransmission
+      ? `NOW PLAYING · ${externalTransmission.home} vs ${externalTransmission.away}`
+      : externalStageTitle || 'NOW PLAYING';
+    if (liveUrl) {
+      setStageUrl(liveUrl);
+      setStageTitle(title);
+      setChannelIndex(0);
     }
-  }, [externalStageUrl, externalStageTitle, sequence]);
+    window.requestAnimationFrame(() => {
+      document.getElementById('transmitting-now')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [externalStageUrl, externalStageTitle, externalTransmission, sequence]);
 
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -439,7 +449,7 @@ export function LiveStreams({
                 <div className="kickoff-overlay">
                   <div className="kickoff-overlay__badge">LIVE KICKOFF · EAT</div>
                   <div className="kickoff-overlay__time">
-                    {WEEKEND_FIXTURES.map((f) => {
+                    {currentKickoffs.map((f) => {
                       try {
                         const d = new Date(f.kickoff_eat);
                         const tstr = d.toLocaleString('en-GB', {
@@ -501,15 +511,15 @@ export function LiveStreams({
                     onClick={() => selectChannel(idx)}
                   >
                     <strong>
-                      CH{idx + 1} · {ch.kind === 'highlight' ? 'HL' : ch.kind === 'kickoff' ? 'KO' : 'LIVE'} · {ch.fixtureLabel || ch.title}
+                      CH{idx + 1} · {ch.kind === 'now' ? 'NOW' : ch.kind === 'kickoff' ? 'KO' : 'LIVE'} · {ch.fixtureLabel || ch.title}
                     </strong>
                     <span>
                       {ch.kind === 'kickoff' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Kickoff times on screen</>
-                      ) : ch.kind === 'highlight' ? (
-                        <>Highlight · {ch.kickoffEat ? new Date(ch.kickoffEat).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }) + ' EAT' : 'replay'}</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Today&apos;s kickoffs on screen</>
+                      ) : ch.kind === 'now' ? (
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>NOW</span>Main on-air feed</>
                       ) : (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Stream</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Standby feed</>
                       )}
                     </span>
                   </button>
@@ -572,7 +582,7 @@ export function LiveStreams({
 
           <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>Kickoff times · Ethiopia (EAT)</h3>
           <div className="match-list tx-kickoffs">
-            {WEEKEND_FIXTURES.map((f) => {
+            {currentKickoffs.map((f) => {
               const active =
                 externalTransmission?.id === f.id ||
                 (externalTransmission?.home === f.home_team && externalTransmission?.away === f.away_team);
@@ -589,8 +599,8 @@ export function LiveStreams({
                     hour12: false,
                   }) + ' EAT';
               } catch { /* ignore */ }
-              const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
-              const url = stream?.highlight_url || stream?.stream_url || '';
+              // Always put selection on NOW PLAYING live feed — not past highlights
+              const liveUrl = FALLBACK_FAST_STREAMS[0]?.playback_url || sequence[0]?.url || '';
               return (
                 <div
                   key={f.id}
@@ -598,19 +608,15 @@ export function LiveStreams({
                   role="button"
                   tabIndex={0}
                   onClick={() => {
-                    if (url) {
-                      setStageUrl(url);
-                      setStageTitle(`${f.home_team} vs ${f.away_team}`);
-                      const idx = sequence.findIndex((s) => s.url === url);
-                      if (idx >= 0) setChannelIndex(idx);
-                    }
+                    setStageUrl(liveUrl);
+                    setStageTitle(`NOW PLAYING · ${f.home_team} vs ${f.away_team}`);
+                    setChannelIndex(0);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                      if (url) {
-                        setStageUrl(url);
-                        setStageTitle(`${f.home_team} vs ${f.away_team}`);
-                      }
+                      setStageUrl(liveUrl);
+                      setStageTitle(`NOW PLAYING · ${f.home_team} vs ${f.away_team}`);
+                      setChannelIndex(0);
                     }
                   }}
                 >
