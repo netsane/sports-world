@@ -200,7 +200,7 @@ export function PlayerFrame({
           tryPlay();
         });
         hls.on(Hls.Events.LEVEL_LOADED, (_e, data) => {
-          if (cancelled || !data?.details?.live) return;
+          if (cancelled || !data || !data.details || !data.details.live) return;
           try {
             const liveSync = hls.liveSyncPosition;
             if (typeof liveSync === 'number' && video.currentTime && liveSync - video.currentTime > 8) {

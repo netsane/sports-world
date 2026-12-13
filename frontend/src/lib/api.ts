@@ -188,14 +188,49 @@ export type PlLivePayload = {
   message?: string;
 };
 
+const EMPTY_PL: PlLivePayload = {
+  league: 'ALL',
+  source: 'offline',
+  fetched_at: new Date().toISOString(),
+  counts: { total: 0, live: 0, scheduled: 0, final: 0 },
+  fixtures: [],
+  live: [],
+  message: 'Live league API offline — using local schedule',
+};
+
+function asPlPayload(res: unknown): PlLivePayload {
+  if (!res || typeof res !== 'object') return { ...EMPTY_PL };
+  const r = res as { ok?: boolean; data?: PlLivePayload } & Partial<PlLivePayload>;
+  const data = (r.data && typeof r.data === 'object' ? r.data : r) as Partial<PlLivePayload>;
+  return {
+    league: data.league || 'ALL',
+    league_code: data.league_code,
+    available_leagues: data.available_leagues,
+    source: data.source || 'api',
+    fetched_at: data.fetched_at || new Date().toISOString(),
+    counts: data.counts || { total: 0, live: 0, scheduled: 0, final: 0 },
+    fixtures: Array.isArray(data.fixtures) ? data.fixtures : [],
+    live: Array.isArray(data.live) ? data.live : [],
+    message: data.message,
+  };
+}
+
 export async function fetchPremierLeague(): Promise<PlLivePayload> {
-  const res = await api<{ ok: boolean; data: PlLivePayload }>('/live/premier-league');
-  return res.data;
+  try {
+    const res = await api<unknown>('/live/premier-league');
+    return asPlPayload(res);
+  } catch {
+    return { ...EMPTY_PL, league: 'PL' };
+  }
 }
 
 export async function fetchFootballLeagues(league = 'ALL'): Promise<PlLivePayload> {
-  const res = await api<{ ok: boolean; data: PlLivePayload }>(
-    `/live/leagues?league=${encodeURIComponent(league)}`
-  );
-  return res.data;
+  try {
+    const res = await api<unknown>(
+      `/live/leagues?league=${encodeURIComponent(league)}`
+    );
+    return asPlPayload(res);
+  } catch {
+    return { ...EMPTY_PL, league };
+  }
 }

@@ -145,8 +145,8 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
       setPl(data);
       setSelectedPl((prev) => {
         if (prev) return prev;
-        if (data.live?.[0]) return data.live[0];
-        if (data.fixtures?.[0]) return data.fixtures[0];
+        if (data?.live?.[0]) return data.live[0];
+        if (data?.fixtures?.[0]) return data.fixtures[0];
         return mw14Fixtures[0] || null;
       });
     } catch (e: unknown) {

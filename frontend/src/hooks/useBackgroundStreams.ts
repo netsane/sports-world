@@ -78,7 +78,7 @@ export function useBackgroundStreams(enabled = true) {
 
     try {
       const pl = await fetchFootballLeagues('ALL');
-      setLiveFixtures(pl.live || []);
+      setLiveFixtures(pl?.live || []);
     } catch {
       /* keep previous fixtures */
     }
