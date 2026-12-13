@@ -161,6 +161,14 @@ export function PlayerFrame({
           enableWorker: true,
           lowLatencyMode: true,
           backBufferLength: 30,
+          maxBufferLength: 12,
+          maxMaxBufferLength: 24,
+          liveSyncDurationCount: 2,
+          liveMaxLatencyDurationCount: 6,
+          liveDurationInfinity: true,
+          highBufferWatchdogPeriod: 1,
+          nudgeMaxRetry: 5,
+          maxLiveSyncPlaybackRate: 1.5,
           xhrSetup: (xhr: XMLHttpRequest) => {
             try {
               xhr.withCredentials = false;
@@ -172,10 +180,34 @@ export function PlayerFrame({
         hlsRef.current = hls;
         hls.loadSource(raw);
         hls.attachMedia(video);
+        const jumpLiveEdge = () => {
+          try {
+            const d = hls.liveSyncPosition;
+            if (typeof d === 'number' && Number.isFinite(d)) {
+              video.currentTime = d;
+            } else if (video.seekable && video.seekable.length) {
+              const end = video.seekable.end(video.seekable.length - 1);
+              if (Number.isFinite(end) && end > 0) video.currentTime = Math.max(0, end - 1.5);
+            }
+          } catch {
+            /* ignore */
+          }
+        };
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (!cancelled) {
-            setLoading(false);
-            tryPlay();
+          if (cancelled) return;
+          jumpLiveEdge();
+          setLoading(false);
+          tryPlay();
+        });
+        hls.on(Hls.Events.LEVEL_LOADED, (_e, data) => {
+          if (cancelled || !data?.details?.live) return;
+          try {
+            const liveSync = hls.liveSyncPosition;
+            if (typeof liveSync === 'number' && video.currentTime && liveSync - video.currentTime > 8) {
+              video.currentTime = liveSync;
+            }
+          } catch {
+            /* ignore */
           }
         });
         hls.on(Hls.Events.ERROR, (_e, data) => {
@@ -183,6 +215,13 @@ export function PlayerFrame({
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
             try {
               hls.startLoad();
+              window.setTimeout(() => {
+                try {
+                  const liveSync = hls.liveSyncPosition;
+                  if (typeof liveSync === 'number') video.currentTime = liveSync;
+                  tryPlay();
+                } catch { /* ignore */ }
+              }, 400);
               return;
             } catch {
               /* fall through */
@@ -191,6 +230,7 @@ export function PlayerFrame({
           if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
             try {
               hls.recoverMediaError();
+              tryPlay();
               return;
             } catch {
               /* fall through */

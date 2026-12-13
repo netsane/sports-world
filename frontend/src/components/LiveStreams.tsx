@@ -18,43 +18,32 @@ type Stream = {
   created_at: string;
 };
 
-/** Always-on live HLS (CORS *). First entry is the preferred on-air stage at load. */
+/** Continuous LIVE HLS (low-latency capable). First = NOW PLAYING. */
 const FALLBACK_FAST_STREAMS: Stream[] = [
   {
-    id: 'live-apple-bipbop',
-    title: 'LIVE · Matchday Adaptive HLS',
-    description: 'Primary on-air adaptive HLS · always running.',
+    id: 'live-mux-ll',
+    title: 'NOW PLAYING · Low-latency live',
+    description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url:
-      'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
+    playback_url: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
     is_active: true,
     created_at: new Date().toISOString(),
   },
   {
-    id: 'live-unified-clock',
-    title: 'LIVE · Stadium Feed A (24/7)',
-    description: 'Live HLS test channel with continuous on-air signal.',
+    id: 'live-wowza-edge',
+    title: 'LIVE · Edge feed B',
+    description: 'Continuous live media-sequence stream.',
     source_type: 'external',
-    playback_url: 'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8',
+    playback_url: 'https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8',
     is_active: true,
     created_at: new Date().toISOString(),
   },
   {
-    id: 'live-mux-bbb',
-    title: 'LIVE · Pitch Camera HLS',
-    description: 'Public HLS multi-rendition stream.',
+    id: 'live-mux-test',
+    title: 'LIVE · Standby C',
+    description: 'Mux multi-bitrate standby.',
     source_type: 'external',
-    playback_url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 'live-apple-classic',
-    title: 'LIVE · Secondary Matchday HLS',
-    description: 'Apple bipbop variant · secondary on-air path.',
-    source_type: 'external',
-    playback_url:
-      'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',
+    playback_url: 'https://test-streams.mux.dev/test_001/stream.m3u8',
     is_active: true,
     created_at: new Date().toISOString(),
   },
@@ -230,20 +219,20 @@ export function LiveStreams({
       const list = Array.from(byId.values());
       setStreams(list);
       setError('');
-      // Prefer first currently running live channel on the stage
+      // Never interrupt an active stage URL on refresh poll
       setStageUrl((prev) => {
-        if (prev && prev.trim() && !/localhost|127\.0\.0\.1|:8888/i.test(prev)) return prev;
-        return list[0]?.playback_url || FALLBACK_FAST_STREAMS[0]?.playback_url || prev;
+        if (prev && prev.trim() && !isBad(prev)) return prev;
+        return FALLBACK_FAST_STREAMS[0]?.playback_url || list[0]?.playback_url || prev;
       });
       setStageTitle((prev) => {
-        if (prev && prev !== 'Live TV · On air') return prev;
-        return list[0]?.title || FALLBACK_FAST_STREAMS[0]?.title || prev;
+        if (prev && prev.trim() && prev !== 'Live TV · On air') return prev;
+        return FALLBACK_FAST_STREAMS[0]?.title || list[0]?.title || prev;
       });
     } catch (e) {
       setStreams([...FALLBACK_FAST_STREAMS]);
       setError('');
-      setStageUrl(FALLBACK_FAST_STREAMS[0]?.playback_url || '');
-      setStageTitle(FALLBACK_FAST_STREAMS[0]?.title || 'Live TV · On air');
+      setStageUrl((prev) => prev && prev.trim() ? prev : (FALLBACK_FAST_STREAMS[0]?.playback_url || ''));
+      setStageTitle((prev) => prev && prev.trim() ? prev : (FALLBACK_FAST_STREAMS[0]?.title || 'NOW PLAYING'));
     } finally {
       setLoading(false);
     }
@@ -476,6 +465,17 @@ export function LiveStreams({
                       }
                     })}
                   </div>
+                </div>
+              ) : null}
+              {externalTransmission ? (
+                <div className="now-playing-banner">
+                  <span className="live-pulse">NOW PLAYING</span>
+                  <strong>{externalTransmission.home} vs {externalTransmission.away}</strong>
+                  <small>
+                    {externalTransmission.kickoffEat
+                      ? transmissionTimingLabel(externalTransmission.kickoffEat, now)
+                      : 'Live feed'}
+                  </small>
                 </div>
               ) : null}
               {current?.kickoffEat ? (
