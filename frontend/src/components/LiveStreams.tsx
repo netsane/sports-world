@@ -684,191 +684,185 @@ export function LiveStreams({
         </div>
       </div>
 
+      
       <div className="panel" id="transmitting-now">
         <div className="panel-head">
           <h2>
-            <span className="live-pulse">TRANSMITTING RIGHT NOW</span> · Soccer Live Channels
+            <span className="live-pulse">ON AIR</span> · Selected match
           </h2>
-          <span className="muted">Kickoffs · EAT</span>
+          <span className="muted">Full screen only</span>
         </div>
         <div className="panel-body">
           {externalTransmission ? (
-            <div className="tx-selected soft-card" style={{ marginBottom: 12 }}>
-              <div className="live-pulse" style={{ fontSize: 12, marginBottom: 4 }}>SELECTED FROM BOARD</div>
-              <strong style={{ fontSize: '1.05rem' }}>
-                {externalTransmission.home} vs {externalTransmission.away}
-              </strong>
-              <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>
-                {externalTransmission.league || 'Match'}
-                {externalTransmission.status ? ` · ${externalTransmission.status}` : ''}
-                {externalTransmission.kickoffEat
-                  ? ` · Kickoff ${new Date(externalTransmission.kickoffEat).toLocaleString('en-GB', {
-                      timeZone: 'Africa/Addis_Ababa',
-                      weekday: 'short',
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: false,
-                    })} EAT · ${transmissionTimingLabel(externalTransmission.kickoffEat, now)}`
-                  : ''}
+            <button
+              type="button"
+              className="camel-card is-active is-live"
+              style={{ width: '100%', textAlign: 'left' }}
+              onClick={() => {
+                if (externalStageUrl) {
+                  setStageUrl(externalStageUrl);
+                  setStageTitle(
+                    externalStageTitle ||
+                      `SOCCER · ${externalTransmission.home} vs ${externalTransmission.away}`
+                  );
+                }
+                setStageFill(true);
+                document.getElementById('live-tv-stage-anchor')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+              }}
+            >
+              <div className="camel-card__top">
+                <span className="camel-card__badge">SELECTED</span>
+                <span className="camel-card__time">
+                  {externalTransmission.kickoffEat
+                    ? transmissionTimingLabel(externalTransmission.kickoffEat, now)
+                    : 'Live'}
+                </span>
               </div>
-              <button
-                type="button"
-                className="primary"
-                style={{ marginTop: 10 }}
-                onClick={() => {
-                  if (externalStageUrl) {
-                    setStageUrl(externalStageUrl);
-                    setStageTitle(externalStageTitle || `${externalTransmission.home} vs ${externalTransmission.away}`);
-                    document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-              >
-                Play on Live TV stage
-              </button>
-            </div>
+              <div className="camel-card__teams">
+                <span>{externalTransmission.home}</span>
+                <strong>vs</strong>
+                <span>{externalTransmission.away}</span>
+              </div>
+              <div className="camel-card__foot">
+                {externalTransmission.league || 'Premier League'} · Tap → full screen
+              </div>
+            </button>
           ) : (
-            <p className="muted" style={{ marginBottom: 12 }}>
-              Tap a fixture on <strong>Now &amp; Upcoming</strong> below — it appears here with kickoff time and plays on the stage.
-            </p>
-          )}
-
-          <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-            This weekend &amp; last week · Kickoffs (EAT)
-          </h3>
-          <div className="match-list tx-kickoffs">
-            {currentKickoffs.map((f) => {
-              const active =
-                externalTransmission?.id === f.id ||
-                (externalTransmission?.home === f.home_team && externalTransmission?.away === f.away_team);
-              let tstr = '—';
-              try {
-                tstr =
-                  new Date(f.kickoff_eat).toLocaleString('en-GB', {
-                    timeZone: 'Africa/Addis_Ababa',
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false,
-                  }) + ' EAT';
-              } catch { /* ignore */ }
-              // Always put selection on NOW PLAYING live feed — not past highlights
-              const liveUrl = FALLBACK_FAST_STREAMS[0]?.playback_url || sequence[0]?.url || '';
-              return (
-                <div
-                  key={f.id}
-                  className={`match-card${active ? ' active' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
-                    const url =
-                      f.status === 'done'
-                        ? stream?.highlight_url || stream?.stream_url || liveUrl
-                        : stream?.stream_url || liveUrl;
-                    setStageUrl(url || liveUrl);
-                    setStageTitle(`SOCCER · ${f.home_team} vs ${f.away_team}`);
-                    setChannelIndex(0);
-                    setStageFill(true);
-                    window.requestAnimationFrame(() => {
-                      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      setStageUrl(liveUrl);
-                      setStageTitle(`NOW PLAYING · ${f.home_team} vs ${f.away_team}`);
-                      setChannelIndex(0);
-                    }
-                  }}
-                >
-                  <div className="row">
-                    <div>
-                      <div className="teams">
-                        {f.home_team} vs {f.away_team}
-                      </div>
-                      <div className="meta">
-                        <span className="live-pulse">KICKOFF</span> · {f.venue}
-                      </div>
-                    </div>
-                    <div className="score tx-timing" style={{ fontSize: '0.9rem', color: '#0ea5e9', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>
-                      <div>{tstr}</div>
-                      <div className="tx-countdown">{transmissionTimingLabel(f.kickoff_eat, now)}</div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {publishingId && (
-            <div className="panel" style={{ marginTop: 16 }}>
-              <div className="panel-head">
-                <h2>Local camera preview · Broadcasting</h2>
-              </div>
-              <div className="panel-body">
-                <video
-                  ref={videoRef}
-                  className="live-camera-preview"
-                  muted
-                  playsInline
-                  autoPlay
-                />
-                <p className="muted">
-                  Keep this browser tab open while broadcasting. Camera access requires HTTPS or localhost.
-                </p>
-              </div>
-            </div>
+            <p className="muted">Pick a match under THIS WEEK or LAST WEEK — it opens full screen here.</p>
           )}
         </div>
       </div>
 
-
-      <div className="panel" id="soccer-archive">
+      <div className="panel">
         <div className="panel-head">
-          <h2>Soccer archive · 2002 – present</h2>
-          <span className="muted">{SOCCER_ARCHIVE_2002.length} seasons · football only</span>
+          <h2>THIS WEEK · Kickoffs (EAT)</h2>
+          <span className="muted">
+            {currentKickoffs.filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15')).length} matches
+          </span>
         </div>
         <div className="panel-body">
-          <div className="live-stream-grid">
-            {SOCCER_ARCHIVE_2002.map((a) => (
-              <article
-                key={a.id}
-                className="soft-card"
-                style={{ cursor: 'pointer' }}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setStageTitle(`SOCCER ${a.year} · ${a.title}`);
-                  setStageUrl(a.playUrl);
-                  const idx = sequence.findIndex((s) => s.id === a.id);
-                  if (idx >= 0) setChannelIndex(idx);
-                  setStageFill(true);
-                  window.requestAnimationFrame(() => {
-                    document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  });
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    setStageTitle(`SOCCER ${a.year} · ${a.title}`);
-                    setStageUrl(a.playUrl);
-                  }
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <strong>
-                    {a.year} · {a.title}
-                  </strong>
-                  <span className="badge">SOCCER</span>
-                </div>
-                <p style={{ marginTop: 6, fontSize: 13 }}>{a.match}</p>
-                <p className="muted" style={{ marginTop: 4, fontSize: 12 }}>
-                  {a.note}
-                </p>
-              </article>
-            ))}
+          <div className="camel-cards">
+            {currentKickoffs
+              .filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15'))
+              .map((f) => {
+                const stream = WEEKEND_STREAMS.find(
+                  (s) => s.fixture_id === f.id || s.stream_key === f.stream_key
+                );
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className="camel-card"
+                    onClick={() => {
+                      const url =
+                        f.status === 'done'
+                          ? stream?.highlight_url || stream?.stream_url || FALLBACK_FAST_STREAMS[0]?.playback_url || ''
+                          : stream?.stream_url || FALLBACK_FAST_STREAMS[0]?.playback_url || '';
+                      setStageUrl(url);
+                      setStageTitle(`SOCCER · ${f.home_team} vs ${f.away_team}`);
+                      setStageFill(true);
+                      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                      });
+                    }}
+                  >
+                    <div className="camel-card__top">
+                      <span className="camel-card__badge">
+                        {f.status === 'live' ? 'LIVE' : f.status === 'scheduled' ? 'UPCOMING' : 'FT'}
+                      </span>
+                      <span className="camel-card__time">
+                        {new Date(f.kickoff_eat).toLocaleString('en-GB', {
+                          timeZone: 'Africa/Addis_Ababa',
+                          weekday: 'short',
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: false,
+                        })}{' '}
+                        EAT
+                      </span>
+                    </div>
+                    <div className="camel-card__teams">
+                      <span>{f.home_team}</span>
+                      <strong>
+                        {f.status === 'done' ? `${f.home_score}-${f.away_score}` : 'vs'}
+                      </strong>
+                      <span>{f.away_team}</span>
+                    </div>
+                    <div className="camel-card__foot">This week · Full screen</div>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-head">
+          <h2>LAST WEEK · Results (EAT)</h2>
+          <span className="muted">
+            {currentKickoffs.filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14')).length} matches
+          </span>
+        </div>
+        <div className="panel-body">
+          <div className="camel-cards">
+            {currentKickoffs
+              .filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14'))
+              .map((f) => {
+                const stream = WEEKEND_STREAMS.find(
+                  (s) => s.fixture_id === f.id || s.stream_key === f.stream_key
+                );
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className="camel-card"
+                    onClick={() => {
+                      const url =
+                        stream?.highlight_url ||
+                        stream?.stream_url ||
+                        FALLBACK_FAST_STREAMS[0]?.playback_url ||
+                        '';
+                      setStageUrl(url);
+                      setStageTitle(`SOCCER · ${f.home_team} vs ${f.away_team}`);
+                      setStageFill(true);
+                      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                      });
+                    }}
+                  >
+                    <div className="camel-card__top">
+                      <span className="camel-card__badge">FT</span>
+                      <span className="camel-card__time">
+                        {new Date(f.kickoff_eat).toLocaleString('en-GB', {
+                          timeZone: 'Africa/Addis_Ababa',
+                          weekday: 'short',
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: false,
+                        })}{' '}
+                        EAT
+                      </span>
+                    </div>
+                    <div className="camel-card__teams">
+                      <span>{f.home_team}</span>
+                      <strong>
+                        {f.home_score}-{f.away_score}
+                      </strong>
+                      <span>{f.away_team}</span>
+                    </div>
+                    <div className="camel-card__foot">Last week · Full screen</div>
+                  </button>
+                );
+              })}
           </div>
         </div>
       </div>

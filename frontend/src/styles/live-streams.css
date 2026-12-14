@@ -671,3 +671,101 @@ body.stage-fill-lock .page-shell .grid-2 {
     max-width: 280px;
   }
 }
+
+
+/* Camel-style match board */
+.camel-board__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.camel-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.camel-section__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+}
+.camel-section__head span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.camel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.camel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.9));
+  color: #f1f5f9;
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.camel-card:hover,
+.camel-card.is-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px #38bdf8;
+}
+.camel-card.is-live {
+  border-color: rgba(239, 68, 68, 0.7);
+}
+.camel-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.camel-card__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  color: #0f172a;
+}
+.camel-card.is-live .camel-card__badge {
+  background: #ef4444;
+  color: #fff;
+}
+.camel-card__time {
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+.camel-card__teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.camel-card__teams strong {
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.camel-card__teams span:last-child {
+  text-align: right;
+}
+.camel-card__foot {
+  font-size: 11px;
+  color: #94a3b8;
+}
+@media (max-width: 600px) {
+  .camel-cards {
+    grid-template-columns: 1fr;
+  }
+}

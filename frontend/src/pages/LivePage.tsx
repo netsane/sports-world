@@ -220,6 +220,24 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
       .slice(0, 24);
   }, [pl, mw14Fixtures]);
 
+
+  const thisWeekFixtures = useMemo(
+    () =>
+      mw14Fixtures.filter((f) => {
+        const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
+        return wk?.window === 'this_weekend' || String(wk?.event_week || '').startsWith('15');
+      }),
+    [mw14Fixtures]
+  );
+  const lastWeekFixtures = useMemo(
+    () =>
+      mw14Fixtures.filter((f) => {
+        const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
+        return wk?.window === 'last_week' || String(wk?.event_week || '').startsWith('14');
+      }),
+    [mw14Fixtures]
+  );
+
   const focus = selectedPl;
   const focusVisual = focus ? resolveFixtureVisual(focus) : null;
 
@@ -405,168 +423,102 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
           </div>
         </div>
 
-        <div className="panel">
+
+        <div className="panel camel-board">
           <div className="panel-head">
             <h2>
-              <span className="live-pulse">Now &amp; Upcoming</span> · Streaming board
+              <span className="live-pulse">MATCHES</span> · Live · This week · Last week
             </h2>
             <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
-              Ethiopia {fmtEatTime(now)} · World UTC {new Date(now).toISOString().slice(11, 19)}
+              EAT {fmtEatTime(now)}
             </span>
           </div>
-          <div className="panel-body">
-            {pl?.message ? <p className="muted">{pl.message}</p> : null}
-
-            <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              THIS WEEK · Live now
-            </h3>
-            <div className="match-list">
-              {liveNow.map((f) => {
-                const vis = resolveFixtureVisual(f);
-                const active = selectedPl?.id === f.id;
-                return (
-                  <div
-                    key={f.id}
-                    className={`match-card has-media-bg${active ? ' active' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => {
-                      setSelectedPl(f);
-                      onFocusFixture?.(f);
-                      playFixture(f.id, f.home_team, f.away_team, `${f.home_team} vs ${f.away_team}`);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
+          <div className="panel-body camel-board__body">
+            <section className="camel-section">
+              <header className="camel-section__head">
+                <h3>THIS WEEK</h3>
+                <span>{thisWeekFixtures.length} matches · MW15</span>
+              </header>
+              <div className="camel-cards">
+                {thisWeekFixtures.map((f) => {
+                  const live = f.status === 'Live';
+                  const up = f.status === 'Scheduled';
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}${live ? ' is-live' : ''}`}
+                      onClick={() => {
                         setSelectedPl(f);
                         onFocusFixture?.(f);
                         playFixture(f.id, f.home_team, f.away_team);
-                      }
-                    }}
-                  >
-                    <ResourceBackdrop
-                      variant="card"
-                      image={vis.image}
-                      video={vis.video}
-                      crestLeft={f.home_logo}
-                      crestRight={f.away_logo}
-                      primaryColor={vis.primaryColor}
-                      secondaryColor={vis.secondaryColor}
-                    />
-                    <div className="row">
-                      <div>
-                        <div className="teams">
-                          {f.home_short || f.home_team} vs {f.away_short || f.away_team}
-                        </div>
-                        <div className="meta">
-                          <span className="live-pulse">LIVE</span> · {f.league}
-                          {f.starts_at ? ` · kicked ${fmtEat(f.starts_at)}` : ''}
-                        </div>
+                      }}
+                    >
+                      <div className="camel-card__top">
+                        <span className="camel-card__badge">
+                          {live ? 'LIVE' : up ? 'UPCOMING' : 'FT'}
+                        </span>
+                        <span className="camel-card__time">
+                          {f.starts_at ? fmtEat(f.starts_at) : 'TBC'}
+                        </span>
                       </div>
-                      <div className="score" style={{ fontSize: '1.25rem' }}>
-                        {f.home_score ?? '–'}–{f.away_score ?? '–'}
+                      <div className="camel-card__teams">
+                        <span>{f.home_team}</span>
+                        <strong>
+                          {f.status === 'Finished'
+                            ? `${f.home_score ?? 0} – ${f.away_score ?? 0}`
+                            : 'vs'}
+                        </strong>
+                        <span>{f.away_team}</span>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
-              {!liveNow.length && !busy ? (
-                <p className="muted">No matches live right now · {fmtEatTime(now)}</p>
-              ) : null}
-            </div>
+                      <div className="camel-card__foot">Premier League · Tap full screen</div>
+                    </button>
+                  );
+                })}
+                {!thisWeekFixtures.length ? (
+                  <p className="muted">No this-week fixtures loaded.</p>
+                ) : null}
+              </div>
+            </section>
 
-            <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              THIS WEEK · Upcoming · EAT
-            </h3>
-            <div className="match-list">
-              {upcoming.map((f) => {
-                const vis = resolveFixtureVisual(f);
-                const active = selectedPl?.id === f.id;
-                return (
-                  <div
-                    key={f.id}
-                    className={`match-card has-media-bg${active ? ' active' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => {
-                      setSelectedPl(f);
-                      onFocusFixture?.(f);
-                      playFixture(f.id, f.home_team, f.away_team, `${f.home_team} vs ${f.away_team}`);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        setSelectedPl(f);
-                        onFocusFixture?.(f);
-                        playFixture(f.id, f.home_team, f.away_team);
-                      }
-                    }}
-                  >
-                    <ResourceBackdrop
-                      variant="card"
-                      image={vis.image}
-                      video={vis.video}
-                      crestLeft={f.home_logo}
-                      crestRight={f.away_logo}
-                      primaryColor={vis.primaryColor}
-                      secondaryColor={vis.secondaryColor}
-                    />
-                    <div className="row">
-                      <div>
-                        <div className="teams">
-                          {f.home_short || f.home_team} vs {f.away_short || f.away_team}
-                        </div>
-                        <div className="meta">
-                          {f.league} · kickoff {f.starts_at ? fmtEat(f.starts_at) : 'TBC'}
-                        </div>
-                      </div>
-                      <div className="score muted" style={{ fontSize: '0.95rem' }}>
-                        vs
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-              {!upcoming.length && !busy ? (
-                <p className="muted">No upcoming fixtures in this filter.</p>
-              ) : null}
-            </div>
-
-            <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              LAST WEEK · Results · MW14
-            </h3>
-            <div className="match-list">
-              {mw14Fixtures
-                .filter((f) => f.status === 'Finished')
-                .map((f) => (
-                  <div
+            <section className="camel-section">
+              <header className="camel-section__head">
+                <h3>LAST WEEK</h3>
+                <span>{lastWeekFixtures.length} results · MW14</span>
+              </header>
+              <div className="camel-cards">
+                {lastWeekFixtures.map((f) => (
+                  <button
                     key={`lw-${f.id}`}
-                    className={`match-card${selectedPl?.id === f.id ? ' active' : ''}`}
-                    role="button"
-                    tabIndex={0}
+                    type="button"
+                    className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}`}
                     onClick={() => {
                       setSelectedPl(f);
                       onFocusFixture?.(f);
-                      playFixture(f.id, f.home_team, f.away_team, `${f.home_team} vs ${f.away_team}`);
+                      playFixture(f.id, f.home_team, f.away_team);
                     }}
                   >
-                    <div className="row">
-                      <div>
-                        <div className="teams">
-                          {f.home_team} {f.home_score ?? '–'}–{f.away_score ?? '–'} {f.away_team}
-                        </div>
-                        <div className="meta">
-                          FT · {f.league}
-                          {f.starts_at ? ` · ${fmtEat(f.starts_at)}` : ''}
-                        </div>
-                      </div>
-                      <div className="score" style={{ fontSize: '1.1rem' }}>
-                        {f.home_score ?? '–'}–{f.away_score ?? '–'}
-                      </div>
+                    <div className="camel-card__top">
+                      <span className="camel-card__badge">FT</span>
+                      <span className="camel-card__time">
+                        {f.starts_at ? fmtEat(f.starts_at) : ''}
+                      </span>
                     </div>
-                  </div>
+                    <div className="camel-card__teams">
+                      <span>{f.home_team}</span>
+                      <strong>
+                        {f.home_score ?? 0} – {f.away_score ?? 0}
+                      </strong>
+                      <span>{f.away_team}</span>
+                    </div>
+                    <div className="camel-card__foot">Premier League · Tap full screen</div>
+                  </button>
                 ))}
-            </div>
+              </div>
+            </section>
           </div>
         </div>
+
       </div>
     </div>
   );
