@@ -87,7 +87,7 @@ export function useBackgroundStreams(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     void syncBackgroundStreams();
-    const timer = window.setInterval(() => void syncBackgroundStreams(), 15_000);
+    const timer = window.setInterval(() => void syncBackgroundStreams(), 90_000);
     return () => window.clearInterval(timer);
   }, [enabled, syncBackgroundStreams]);
 

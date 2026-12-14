@@ -71,7 +71,7 @@ function weekendToPlFixtures(): PlFixture[] {
 
 /** Public live HLS that is always on (CORS *). Used when local MediaMTX is down. */
 const ALWAYS_ON_LIVE =
-  'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8';
+  'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8';
 
 function isLocalEncoderUrl(url?: string | null): boolean {
   if (!url) return false;

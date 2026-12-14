@@ -25,7 +25,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
     title: 'SOCCER · NOW PLAYING',
     description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
+    playback_url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
     is_active: true,
     created_at: new Date().toISOString(),
   },

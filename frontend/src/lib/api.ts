@@ -92,7 +92,13 @@ export async function api<T = unknown>(
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       failCount += 1;
-      if (failCount >= 3) pauseUntil = Date.now() + 30_000;
+      if (failCount >= 2) pauseUntil = Date.now() + 45_000;
+      // Soft 404: treat as empty payload so UI keeps local soccer board
+      if (res.status === 404) {
+        const err = new Error('Not found') as Error & { status?: number };
+        err.status = 404;
+        throw err;
+      }
       const err = new Error(
         (data as { message?: string }).message || res.statusText || 'Request failed'
       ) as Error & { status?: number };
