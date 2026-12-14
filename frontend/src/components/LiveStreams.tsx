@@ -95,7 +95,7 @@ type StageChannel = {
   id: string;
   title: string;
   url: string;
-  kind: 'now' | 'live' | 'kickoff' | 'archive';
+  kind: 'now' | 'live' | 'kickoff' | 'archive' | 'fixture';
   kickoffEat?: string;
   fixtureLabel?: string;
 };
@@ -108,27 +108,46 @@ type StageChannel = {
  */
 function buildStageSequence(nowMs = Date.now()): StageChannel[] {
   try {
-    const lives: StageChannel[] = (FALLBACK_FAST_STREAMS || []).map((s, i) => ({
+    const liveUrl = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
+    const nowCh: StageChannel = {
+      id: 'soccer-now',
+      title: 'SOCCER · NOW PLAYING',
+      url: liveUrl,
+      kind: 'now',
+    };
+
+    const standby: StageChannel[] = (FALLBACK_FAST_STREAMS || []).slice(1).map((s) => ({
       id: s.id,
-      title: i === 0 ? `SOCCER · NOW PLAYING` : `SOCCER LIVE · ${s.title}`,
+      title: `SOCCER LIVE · ${s.title}`,
       url: s.playback_url,
-      kind: (i === 0 ? 'now' : 'live') as 'now' | 'live',
+      kind: 'live' as const,
     }));
 
-    const rolled = (WEEKEND_FIXTURES || []).map((f) => ({
-      ...f,
-      kickoff_eat: rollKickoffToUpcoming(f.kickoff_eat, nowMs) || f.kickoff_eat,
-    })).sort((a, b) => String(a.kickoff_eat || '').localeCompare(String(b.kickoff_eat || '')));
-
-    const nextKick = rolled[0];
-    const kickoff: StageChannel = {
-      id: 'kickoff-board',
-      title: 'SOCCER · Kickoffs (EAT)',
-      url: FALLBACK_FAST_STREAMS[0]?.playback_url || lives[0]?.url || '',
-      kind: 'kickoff',
-      kickoffEat: nextKick?.kickoff_eat,
-      fixtureLabel: nextKick ? `${nextKick.home_team} vs ${nextKick.away_team}` : undefined,
-    };
+    // All last week (MW14) + this week (MW15) fixtures — playable sequential channels
+    const weekFixtures = [...WEEKEND_FIXTURES].sort((a, b) =>
+      String(a.kickoff_eat).localeCompare(String(b.kickoff_eat))
+    );
+    const fixtureChannels: StageChannel[] = weekFixtures.map((f) => {
+      const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
+      const isLiveOrUp = f.status === 'live' || f.status === 'scheduled';
+      const url =
+        (isLiveOrUp
+          ? stream?.stream_url || liveUrl
+          : stream?.highlight_url || stream?.stream_url || liveUrl) || liveUrl;
+      const safe = /localhost|127\.0\.0\.1|:8888/i.test(url) ? liveUrl : url;
+      const label =
+        f.status === 'done'
+          ? `${f.home_team} ${f.home_score}-${f.away_score} ${f.away_team}`
+          : `${f.home_team} vs ${f.away_team}`;
+      return {
+        id: `fx-${f.id}`,
+        title: f.status === 'live' ? `LIVE · ${label}` : f.status === 'scheduled' ? `UPCOMING · ${label}` : `FT · ${label}`,
+        url: safe,
+        kind: 'fixture' as const,
+        kickoffEat: f.kickoff_eat,
+        fixtureLabel: label,
+      };
+    });
 
     const archives: StageChannel[] = SOCCER_ARCHIVE_2002.map((a) => ({
       id: a.id,
@@ -138,7 +157,15 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       fixtureLabel: a.match,
     }));
 
-    return lives.length ? [...lives, ...archives, kickoff] : [...archives, kickoff];
+    const kickoff: StageChannel = {
+      id: 'kickoff-board',
+      title: 'SOCCER · All kickoffs (EAT)',
+      url: liveUrl,
+      kind: 'kickoff',
+      kickoffEat: weekFixtures.find((f) => f.status !== 'done')?.kickoff_eat || weekFixtures[0]?.kickoff_eat,
+    };
+
+    return [nowCh, ...standby, ...fixtureChannels, ...archives, kickoff];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now' }];
@@ -412,7 +439,7 @@ export function LiveStreams({
 
   const activeStreams = streams.filter((s) => s.is_active !== false);
 
-  const selectChannel = (index: number, resetFails = true) => {
+  const selectChannel = (index: number, resetFails = true, fill = true) => {
     if (!sequence.length) return;
     const i = ((index % sequence.length) + sequence.length) % sequence.length;
     const ch = sequence[i];
@@ -420,6 +447,12 @@ export function LiveStreams({
     setStageUrl(ch.url);
     setStageTitle(ch.title);
     if (resetFails) failGuard.current = 0;
+    if (fill) {
+      setStageFill(true);
+      window.requestAnimationFrame(() => {
+        document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
   };
 
   const advanceChannel = (fromUrl?: string) => {
@@ -546,7 +579,9 @@ export function LiveStreams({
                           ? 'KICKOFFS'
                           : current.kind === 'archive'
                             ? 'ARCHIVE'
-                            : 'LIVE'
+                            : current.kind === 'fixture'
+                              ? 'MATCH'
+                              : 'LIVE'
                     }`
                   : ''}
               </div>
@@ -574,16 +609,33 @@ export function LiveStreams({
                           ? 'KICKOFFS'
                           : ch.kind === 'archive'
                             ? 'ARCHIVE'
-                            : 'SOCCER LIVE'}{' '}
+                            : ch.kind === 'fixture'
+                              ? 'MATCH'
+                              : 'SOCCER LIVE'}{' '}
                       · {ch.fixtureLabel || ch.title}
                     </strong>
                     <span>
                       {ch.kind === 'kickoff' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Soccer kickoffs · EAT</>
+                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>All week kickoffs · EAT</>
                       ) : ch.kind === 'now' ? (
                         <><span className="live-pulse" style={{ marginRight: 6 }}>NOW</span>On-air soccer feed</>
                       ) : ch.kind === 'archive' ? (
                         <>Soccer classic · 2002–present</>
+                      ) : ch.kind === 'fixture' ? (
+                        <>
+                          {ch.kickoffEat
+                            ? new Date(ch.kickoffEat).toLocaleString('en-GB', {
+                                timeZone: 'Africa/Addis_Ababa',
+                                weekday: 'short',
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                              }) + ' EAT'
+                            : 'Match'}
+                          {' · tap full screen'}
+                        </>
                       ) : (
                         <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Standby soccer feed</>
                       )}

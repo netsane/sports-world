@@ -1,3 +1,4 @@
+import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ResourceBackdrop } from '../components/ResourceBackdrop';
 import { RedRingTitle } from '../components/RedRingTitle';
@@ -38,6 +39,42 @@ function OddsMini({ odds }: { odds: PlFixture['odds'] }) {
   );
 }
 
+
+function weekendBoardPayload(): PlLivePayload {
+  const fixtures: PlFixture[] = WEEKEND_FIXTURES.map((f) => ({
+    id: f.id,
+    league: f.league,
+    league_code: 'PL',
+    home_team: f.home_team,
+    away_team: f.away_team,
+    home_score: f.status === 'done' ? f.home_score : null,
+    away_score: f.status === 'done' ? f.away_score : null,
+    status: f.status === 'live' ? 'Live' : f.status === 'scheduled' ? 'Scheduled' : 'Finished',
+    status_detail: f.summary,
+    starts_at: f.kickoff_eat,
+    venue: f.venue,
+    timezone: 'Africa/Addis_Ababa',
+    odds: null,
+  }));
+  const live = fixtures.filter((f) => f.status === 'Live');
+  const scheduled = fixtures.filter((f) => f.status === 'Scheduled');
+  return {
+    league: 'Premier League',
+    league_code: 'PL',
+    source: 'weekend-local',
+    fetched_at: new Date().toISOString(),
+    counts: {
+      total: fixtures.length,
+      live: live.length,
+      scheduled: scheduled.length,
+      final: fixtures.filter((f) => f.status === 'Finished').length,
+    },
+    fixtures,
+    live,
+    message: 'Local MW14–MW15 board',
+  };
+}
+
 export function DashboardPage({ onOpenEvent, onOpenLive, onOpenCountries, onFocusFixture }: Props) {
   const { countries, clubs, sports, festivals, events, news, media, serverTime } = useData();
   const now = useClock();
@@ -53,17 +90,33 @@ export function DashboardPage({ onOpenEvent, onOpenLive, onOpenCountries, onFocu
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
 
   const loadLive = useCallback(async () => {
+    const local = weekendBoardPayload();
     try {
-      setPl(await fetchFootballLeagues(leagueFilter));
-    } catch { /* keep */ }
+      const remote = await fetchFootballLeagues(leagueFilter);
+      // Merge: prefer remote if it has fixtures, else local week board
+      if (remote?.fixtures?.length) setPl(remote);
+      else setPl(local);
+    } catch {
+      setPl(local);
+    }
+    const fallbackStreams: StreamLite[] = [
+      { id: 'soccer-now', title: 'SOCCER · NOW PLAYING', source_type: 'hls', playback_url: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8', description: 'Primary soccer live' },
+      { id: 'soccer-b', title: 'SOCCER LIVE · Edge B', source_type: 'hls', playback_url: 'https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8', description: 'Standby live' },
+      { id: 'soccer-c', title: 'SOCCER LIVE · Standby C', source_type: 'hls', playback_url: 'https://test-streams.mux.dev/test_001/stream.m3u8', description: 'Standby' },
+      ...WEEKEND_STREAMS.filter((s) => s.status === 'live').slice(0, 4).map((s) => ({
+        id: s.stream_key,
+        title: s.title,
+        source_type: 'hls',
+        playback_url: s.stream_url,
+        description: s.fixture_label,
+      })),
+    ];
     try {
       const res = await api<{ streams: StreamLite[] }>('/streams');
-      setStreams((res.streams && res.streams.length) ? res.streams : [
-        { id: 'yt-1', title: 'YouTube Sports Live', source_type: 'youtube', playback_url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', description: 'Fast YouTube live feed' },
-        { id: 'hls-1', title: 'Fast HLS Feed (.m3u8)', source_type: 'hls', playback_url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', description: 'Low-latency HLS stream' },
-        { id: 'mp4-1', title: 'Fast Stadium Feed (MP4)', source_type: 'mp4', playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw', description: 'Instant MP4 broadcast' },
-      ]);
-    } catch { /* optional */ }
+      setStreams(res.streams?.length ? res.streams : fallbackStreams);
+    } catch {
+      setStreams(fallbackStreams);
+    }
   }, [leagueFilter]);
 
   useEffect(() => {
@@ -83,8 +136,18 @@ export function DashboardPage({ onOpenEvent, onOpenLive, onOpenCountries, onFocu
     [events, now]
   );
 
-  const plBoard = pl?.fixtures || [];
-  const plLive = plBoard.filter((f) => f.status === 'Live');
+  const plBoard = pl?.fixtures?.length ? pl.fixtures : weekendBoardPayload().fixtures;
+  const plLive = plBoard.filter((f) => f.status === 'Live' || f.status === 'Scheduled');
+  const todayBoard = plBoard.filter((f) => {
+    if (!f.starts_at) return true;
+    try {
+      const d = new Date(f.starts_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' });
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' });
+      return d === today;
+    } catch {
+      return true;
+    }
+  });
   const plShown = useMemo(() => {
     if (plFilter === 'all') return plBoard;
     if (plFilter === 'live') return plBoard.filter((f) => f.status === 'Live');
@@ -159,7 +222,7 @@ export function DashboardPage({ onOpenEvent, onOpenLive, onOpenCountries, onFocu
         </button>
         <button type="button" className="stat-pill" onClick={() => setPlFilter('all')}>
           <span>Today board</span>
-          <strong>{plBoard.length}</strong>
+          <strong>{todayBoard.length || plBoard.length}</strong>
         </button>
         <button type="button" className="stat-pill accent" onClick={onOpenLive}>
           <span>Streams</span>
@@ -167,7 +230,7 @@ export function DashboardPage({ onOpenEvent, onOpenLive, onOpenCountries, onFocu
         </button>
         <button type="button" className="stat-pill">
           <span>Events live</span>
-          <strong>{liveEvents.length}</strong>
+          <strong>{liveEvents.length || plLive.length}</strong>
         </button>
         <button type="button" className="stat-pill" onClick={onOpenCountries}>
           <span>Countries</span>
