@@ -15,16 +15,24 @@ function resolveBase(): string {
 
   if (typeof window !== 'undefined') {
     const pageHttps = window.location.protocol === 'https:';
-    // Mixed content: HTTPS page + HTTP API → fall back to relative /api
+    const pageHost = window.location.hostname;
+
+    // Mixed content: HTTPS page + HTTP API → relative /api
     if (pageHttps && /^http:\/\//i.test(raw)) {
       console.warn('[api] Ignoring insecure VITE_API_BASE_URL on HTTPS page; using /api');
       return '/api';
     }
-    // Stale LAN IP while page is on another host → prefer relative
+
     try {
       const u = new URL(raw, window.location.origin);
-      const pageHost = window.location.hostname;
       const apiHost = u.hostname;
+      const pageIsLan =
+        /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|localhost|127\.)/i.test(pageHost);
+      // Local Vite must not call Vercel static host as API (POST → 405, CORS fail)
+      if (pageIsLan && /vercel\.app$/i.test(apiHost)) {
+        console.warn('[api] Ignoring Vercel API URL while on LAN Vite; using /api proxy');
+        return '/api';
+      }
       const isPrivate =
         /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|localhost|127\.)/i.test(apiHost);
       if (isPrivate && apiHost !== pageHost && pageHost !== 'localhost' && pageHost !== '127.0.0.1') {
