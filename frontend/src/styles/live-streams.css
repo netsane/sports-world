@@ -639,3 +639,35 @@ body.stage-fill-lock .page-shell .grid-2 {
   display: flex !important;
   bottom: max(16px, env(safe-area-inset-bottom));
 }
+
+
+.seq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  min-width: min(90vw, 280px);
+}
+.seq-section__title {
+  position: sticky;
+  left: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+  padding: 4px 2px;
+}
+.seq-picks--sections {
+  align-items: stretch;
+}
+@media (max-width: 1100px) {
+  .seq-picks--sections {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+  .seq-section {
+    flex: 0 0 auto;
+    max-width: 280px;
+  }
+}

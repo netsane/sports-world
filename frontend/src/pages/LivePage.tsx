@@ -418,7 +418,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             {pl?.message ? <p className="muted">{pl.message}</p> : null}
 
             <h3 style={{ margin: '0 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              LIVE now · this weekend
+              THIS WEEK · Live now
             </h3>
             <div className="match-list">
               {liveNow.map((f) => {
@@ -475,7 +475,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             </div>
 
             <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              Upcoming · this weekend · EAT
+              THIS WEEK · Upcoming · EAT
             </h3>
             <div className="match-list">
               {upcoming.map((f) => {
@@ -531,7 +531,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             </div>
 
             <h3 style={{ margin: '16px 0 8px', fontSize: 13, color: '#0c4a6e' }}>
-              Last week results · MW14
+              LAST WEEK · Results · MW14
             </h3>
             <div className="match-list">
               {mw14Fixtures

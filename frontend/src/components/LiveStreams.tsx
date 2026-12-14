@@ -96,6 +96,7 @@ type StageChannel = {
   title: string;
   url: string;
   kind: 'now' | 'live' | 'kickoff' | 'archive' | 'fixture';
+  section?: 'live_now' | 'this_week' | 'last_week' | 'archive' | 'kickoffs';
   kickoffEat?: string;
   fixtureLabel?: string;
 };
@@ -114,6 +115,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       title: 'SOCCER · NOW PLAYING',
       url: liveUrl,
       kind: 'now',
+      section: 'live_now',
     };
 
     const standby: StageChannel[] = (FALLBACK_FAST_STREAMS || []).slice(1).map((s) => ({
@@ -121,39 +123,64 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       title: `SOCCER LIVE · ${s.title}`,
       url: s.playback_url,
       kind: 'live' as const,
+      section: 'live_now' as const,
     }));
 
-    // All last week (MW14) + this week (MW15) fixtures — playable sequential channels
-    const weekFixtures = [...WEEKEND_FIXTURES].sort((a, b) =>
-      String(a.kickoff_eat).localeCompare(String(b.kickoff_eat))
-    );
-    const fixtureChannels: StageChannel[] = weekFixtures.map((f) => {
+    const toChannel = (f: (typeof WEEKEND_FIXTURES)[0], section: 'this_week' | 'last_week'): StageChannel => {
       const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
       const isLiveOrUp = f.status === 'live' || f.status === 'scheduled';
-      const url =
+      let url =
         (isLiveOrUp
           ? stream?.stream_url || liveUrl
           : stream?.highlight_url || stream?.stream_url || liveUrl) || liveUrl;
-      const safe = /localhost|127\.0\.0\.1|:8888/i.test(url) ? liveUrl : url;
+      if (/localhost|127\.0\.0\.1|:8888/i.test(url)) url = liveUrl;
       const label =
         f.status === 'done'
           ? `${f.home_team} ${f.home_score}-${f.away_score} ${f.away_team}`
           : `${f.home_team} vs ${f.away_team}`;
+      const statusBit =
+        f.status === 'live' ? 'LIVE' : f.status === 'scheduled' ? 'UPCOMING' : 'FT';
       return {
         id: `fx-${f.id}`,
-        title: f.status === 'live' ? `LIVE · ${label}` : f.status === 'scheduled' ? `UPCOMING · ${label}` : `FT · ${label}`,
-        url: safe,
-        kind: 'fixture' as const,
+        title: `${statusBit} · ${label}`,
+        url,
+        kind: 'fixture',
+        section,
         kickoffEat: f.kickoff_eat,
         fixtureLabel: label,
       };
-    });
+    };
+
+    const thisWeek = WEEKEND_FIXTURES.filter(
+      (f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15')
+    )
+      .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
+      .map((f) => toChannel(f, 'this_week'));
+
+    const lastWeek = WEEKEND_FIXTURES.filter(
+      (f) =>
+        f.window === 'last_week' ||
+        String(f.event_week || '').startsWith('14') ||
+        (f.status === 'done' && !String(f.event_week || '').startsWith('15'))
+    )
+      .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
+      .map((f) => toChannel(f, 'last_week'));
+
+    // Deduplicate by id (done MW15 shouldn't appear in both)
+    const seen = new Set<string>();
+    const uniq = (list: StageChannel[]) =>
+      list.filter((c) => {
+        if (seen.has(c.id)) return false;
+        seen.add(c.id);
+        return true;
+      });
 
     const archives: StageChannel[] = SOCCER_ARCHIVE_2002.map((a) => ({
       id: a.id,
       title: `SOCCER ${a.year} · ${a.title}`,
       url: a.playUrl,
       kind: 'archive' as const,
+      section: 'archive' as const,
       fixtureLabel: a.match,
     }));
 
@@ -162,13 +189,15 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       title: 'SOCCER · All kickoffs (EAT)',
       url: liveUrl,
       kind: 'kickoff',
-      kickoffEat: weekFixtures.find((f) => f.status !== 'done')?.kickoff_eat || weekFixtures[0]?.kickoff_eat,
+      section: 'kickoffs',
+      kickoffEat: thisWeek.find((c) => c.kickoffEat)?.kickoffEat,
     };
 
-    return [nowCh, ...standby, ...fixtureChannels, ...archives, kickoff];
+    // Camel-style order: Live now → This week → Last week → Archive → Kickoffs
+    return [nowCh, ...standby, ...uniq(thisWeek), ...uniq(lastWeek), ...archives, kickoff];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
-    return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now' }];
+    return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now', section: 'live_now' }];
   }
 }
 
@@ -593,55 +622,62 @@ export function LiveStreams({
                   Next ▶
                 </button>
               </div>
-              <div className="seq-picks">
-                {sequence.map((ch, idx) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className={`live-tv-pick${channelIndex === idx ? ' is-active' : ''}`}
-                    onClick={() => selectChannel(idx)}
-                  >
-                    <strong>
-                      CH{idx + 1} ·{' '}
-                      {ch.kind === 'now'
-                        ? 'SOCCER NOW'
-                        : ch.kind === 'kickoff'
-                          ? 'KICKOFFS'
-                          : ch.kind === 'archive'
-                            ? 'ARCHIVE'
-                            : ch.kind === 'fixture'
-                              ? 'MATCH'
-                              : 'SOCCER LIVE'}{' '}
-                      · {ch.fixtureLabel || ch.title}
-                    </strong>
-                    <span>
-                      {ch.kind === 'kickoff' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>All week kickoffs · EAT</>
-                      ) : ch.kind === 'now' ? (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>NOW</span>On-air soccer feed</>
-                      ) : ch.kind === 'archive' ? (
-                        <>Soccer classic · 2002–present</>
-                      ) : ch.kind === 'fixture' ? (
-                        <>
-                          {ch.kickoffEat
-                            ? new Date(ch.kickoffEat).toLocaleString('en-GB', {
-                                timeZone: 'Africa/Addis_Ababa',
-                                weekday: 'short',
-                                day: '2-digit',
-                                month: 'short',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false,
-                              }) + ' EAT'
-                            : 'Match'}
-                          {' · tap full screen'}
-                        </>
-                      ) : (
-                        <><span className="live-pulse" style={{ marginRight: 6 }}>LIVE</span>Standby soccer feed</>
-                      )}
-                    </span>
-                  </button>
-                ))}
+              <div className="seq-picks seq-picks--sections">
+                {(() => {
+                  const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
+                    { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
+                    { key: 'this_week', title: 'THIS WEEK · MW15', filter: (c) => c.section === 'this_week' },
+                    { key: 'last_week', title: 'LAST WEEK · MW14', filter: (c) => c.section === 'last_week' },
+                    { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
+                    { key: 'kickoffs', title: 'KICKOFF BOARD · EAT', filter: (c) => c.section === 'kickoffs' },
+                  ];
+                  return sections.map((sec) => {
+                    const items = sequence
+                      .map((ch, idx) => ({ ch, idx }))
+                      .filter(({ ch }) => sec.filter(ch));
+                    if (!items.length) return null;
+                    return (
+                      <div key={sec.key} className="seq-section">
+                        <div className="seq-section__title">{sec.title}</div>
+                        {items.map(({ ch, idx }) => (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            className={`live-tv-pick${channelIndex === idx ? ' is-active' : ''}`}
+                            onClick={() => selectChannel(idx)}
+                          >
+                            <strong>
+                              CH{idx + 1} ·{' '}
+                              {ch.kind === 'now'
+                                ? 'SOCCER NOW'
+                                : ch.kind === 'kickoff'
+                                  ? 'KICKOFFS'
+                                  : ch.kind === 'archive'
+                                    ? 'ARCHIVE'
+                                    : ch.kind === 'fixture'
+                                      ? ch.title.split(' · ')[0]
+                                      : 'SOCCER LIVE'}{' '}
+                              · {ch.fixtureLabel || ch.title}
+                            </strong>
+                            <span>
+                              {ch.kickoffEat
+                                ? new Date(ch.kickoffEat).toLocaleString('en-GB', {
+                                    timeZone: 'Africa/Addis_Ababa',
+                                    weekday: 'short',
+                                    day: '2-digit',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hour12: false,
+                                  }) + ' EAT · full screen'
+                                : 'Tap · full screen play'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </div>
           </div>
