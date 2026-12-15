@@ -50,7 +50,10 @@ export function LoginForm({ onSuccess }: { onSuccess: (user: User) => void }) {
           {busy ? 'Signing in…' : 'Enter Arena'}
         </button>
         <p className="muted" style={{ marginTop: 12, fontSize: 12 }}>
-          Demo: admin / editor / viewer — password <code>password</code>
+          Demo: <code>admin</code> / <code>editor</code> / <code>viewer</code> — password{' '}
+          <code>password</code>
+          <br />
+          Works on Vercel (red-ring) offline and with local API on :4001.
         </p>
       </form>
     </div>

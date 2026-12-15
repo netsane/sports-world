@@ -28,9 +28,12 @@ function resolveBase(): string {
       const apiHost = u.hostname;
       const pageIsLan =
         /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|localhost|127\.)/i.test(pageHost);
-      // Local Vite must not call Vercel static host as API (POST → 405, CORS fail)
+      // Never treat vercel.app as a live API host (static frontend → 405 on POST)
+      if (/vercel\.app$/i.test(apiHost) || /vercel\.app$/i.test(pageHost)) {
+        console.warn('[api] Vercel host has no Node API; using /api + offline login fallback');
+        return '/api';
+      }
       if (pageIsLan && /vercel\.app$/i.test(apiHost)) {
-        console.warn('[api] Ignoring Vercel API URL while on LAN Vite; using /api proxy');
         return '/api';
       }
       const isPrivate =
@@ -125,17 +128,52 @@ export async function api<T = unknown>(
   }
 }
 
+/** Demo accounts when API is offline (e.g. static Vercel host with no backend). */
+const DEMO_USERS: Record<string, User> = {
+  admin: {
+    id: 'demo-admin',
+    username: 'admin',
+    role: 'admin',
+    display_name: 'Admin',
+  } as User,
+  editor: {
+    id: 'demo-editor',
+    username: 'editor',
+    role: 'editor',
+    display_name: 'Editor',
+  } as User,
+  viewer: {
+    id: 'demo-viewer',
+    username: 'viewer',
+    role: 'viewer',
+    display_name: 'Viewer',
+  } as User,
+};
+
 export async function login(
   username: string,
   password: string
 ): Promise<{ token: string; user: User }> {
-  const data = await api<{ token: string; user: User }>('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ username, password }),
-  });
-  if (data.token) localStorage.setItem('sw_token', data.token);
-  if (data.user) localStorage.setItem('sw_user', JSON.stringify(data.user));
-  return data;
+  const u = username.trim().toLowerCase();
+  try {
+    const data = await api<{ token: string; user: User }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    if (data.token) localStorage.setItem('sw_token', data.token);
+    if (data.user) localStorage.setItem('sw_user', JSON.stringify(data.user));
+    return data;
+  } catch (err) {
+    // red-ring.vercel.app is static-only → 405/CORS/network. Allow demo login.
+    const demo = DEMO_USERS[u];
+    if (demo && password === 'password') {
+      const token = `demo-${u}-${Date.now()}`;
+      localStorage.setItem('sw_token', token);
+      localStorage.setItem('sw_user', JSON.stringify(demo));
+      return { token, user: demo };
+    }
+    throw err;
+  }
 }
 
 export function logout(): void {
