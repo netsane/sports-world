@@ -150,11 +150,32 @@ const DEMO_USERS: Record<string, User> = {
   } as User,
 };
 
+function isStaticVercelHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /vercel\.app$/i.test(window.location.hostname);
+}
+
+function demoLogin(username: string, password: string): { token: string; user: User } | null {
+  const u = username.trim().toLowerCase();
+  const demo = DEMO_USERS[u];
+  if (!demo || password !== 'password') return null;
+  const token = `demo-${u}-${Date.now()}`;
+  localStorage.setItem('sw_token', token);
+  localStorage.setItem('sw_user', JSON.stringify(demo));
+  return { token, user: demo };
+}
+
 export async function login(
   username: string,
   password: string
 ): Promise<{ token: string; user: User }> {
-  const u = username.trim().toLowerCase();
+  // red-ring.vercel.app is static-only — never POST /api (avoids 405 noise)
+  if (isStaticVercelHost()) {
+    const offline = demoLogin(username, password);
+    if (offline) return offline;
+    throw new Error('Invalid demo credentials. Use admin / password');
+  }
+
   try {
     const data = await api<{ token: string; user: User }>('/auth/login', {
       method: 'POST',
@@ -164,14 +185,8 @@ export async function login(
     if (data.user) localStorage.setItem('sw_user', JSON.stringify(data.user));
     return data;
   } catch (err) {
-    // red-ring.vercel.app is static-only → 405/CORS/network. Allow demo login.
-    const demo = DEMO_USERS[u];
-    if (demo && password === 'password') {
-      const token = `demo-${u}-${Date.now()}`;
-      localStorage.setItem('sw_token', token);
-      localStorage.setItem('sw_user', JSON.stringify(demo));
-      return { token, user: demo };
-    }
+    const offline = demoLogin(username, password);
+    if (offline) return offline;
     throw err;
   }
 }
