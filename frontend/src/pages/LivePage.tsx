@@ -223,6 +223,16 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
   }, [pl, mw14Fixtures]);
 
 
+  const liveNowBoard = useMemo(() => {
+    return mw14Fixtures.filter((f) => {
+      if (f.status === 'Live') return true;
+      if (!f.starts_at) return false;
+      const start = Date.parse(f.starts_at);
+      if (!Number.isFinite(start)) return false;
+      return now >= start && now <= start + 2.5 * 3600 * 1000;
+    });
+  }, [mw14Fixtures, now]);
+
   const thisWeekFixtures = useMemo(
     () =>
       mw14Fixtures.filter((f) => {
@@ -440,13 +450,31 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             </span>
           </div>
           <div className="panel-body camel-board__body">
-            {(['this', 'last'] as const).map((kind) => {
-              const list = kind === 'this' ? thisWeekFixtures : lastWeekFixtures;
-              const title = kind === 'this' ? 'THIS WEEKEND · UPCOMING' : 'LAST WEEKEND · RESULTS';
+            {(['live', 'this', 'last'] as const).map((kind) => {
+              const list =
+                kind === 'live' ? liveNowBoard : kind === 'this' ? thisWeekFixtures : lastWeekFixtures;
+              const title =
+                kind === 'live'
+                  ? '● LIVE NOW · IN PLAY'
+                  : kind === 'this'
+                    ? 'THIS WEEKEND · UPCOMING'
+                    : 'LAST WEEKEND · RESULTS';
               const sub =
-                kind === 'this'
-                  ? `${list.length} matches · MW16 · 19–20 Dec`
-                  : `${list.length} matches · MW14 Dec 5–6 · MW15 Dec 12–14`;
+                kind === 'live'
+                  ? `${list.length} matches · live window`
+                  : kind === 'this'
+                    ? `${list.length} matches · MW16 · 19–20 Dec`
+                    : `${list.length} matches · MW14 Dec 5–6 · MW15 Dec 12–14`;
+              if (kind === 'live' && !list.length) {
+                return (
+                  <section key="live" className="camel-section">
+                    <header className="camel-section__head">
+                      <h3>● LIVE NOW · IN PLAY</h3>
+                      <span>None in play right now (EAT)</span>
+                    </header>
+                  </section>
+                );
+              }
               const byDay = list.reduce<Record<string, typeof list>>((acc, f) => {
                 const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
                 const day = wk?.match_day || (f.starts_at ? fmtEat(f.starts_at).slice(0, 12) : 'Matchday');

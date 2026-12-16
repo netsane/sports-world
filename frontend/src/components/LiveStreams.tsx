@@ -25,7 +25,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
     title: 'SOCCER · NOW PLAYING',
     description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw',
+    playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw&list=soccer-live-now',
     is_active: true,
     created_at: new Date().toISOString(),
   },
@@ -126,6 +126,31 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       section: 'live_now' as const,
     }));
 
+    // LIVE NOW: fixtures whose kickoff window is currently in progress (kickoff → +2h)
+    const liveNowFx: StageChannel[] = WEEKEND_FIXTURES.filter((f) => {
+      if (f.status === 'live') return true;
+      if (f.status === 'done' || f.status === 'scheduled') {
+        const start = Date.parse(f.kickoff_eat);
+        if (!Number.isFinite(start)) return false;
+        return nowMs >= start && nowMs <= start + 2.5 * 3600 * 1000;
+      }
+      return false;
+    }).map((f) => {
+      const stream =
+        WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
+        WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
+      const url = stream?.stream_url || stream?.highlight_url || liveUrl;
+      return {
+        id: `live-${f.id}`,
+        title: `LIVE NOW · ${f.home_team} vs ${f.away_team}`,
+        url,
+        kind: 'fixture' as const,
+        section: 'live_now' as const,
+        kickoffEat: f.kickoff_eat,
+        fixtureLabel: `${f.home_team} vs ${f.away_team}`,
+      };
+    });
+
     const toChannel = (f: (typeof WEEKEND_FIXTURES)[0], section: 'this_week' | 'last_week'): StageChannel => {
       const stream =
         WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
@@ -199,7 +224,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     };
 
     // Camel-style order: Live now → This week → Last week → Archive → Kickoffs
-    return [nowCh, ...standby, ...uniq(thisWeek), ...uniq(lastWeek), ...archives, kickoff];
+    return [nowCh, ...standby, ...liveNowFx, ...uniq(thisWeek), ...uniq(lastWeek), ...archives, kickoff];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now', section: 'live_now' }];
@@ -639,7 +664,7 @@ export function LiveStreams({
               <div className="seq-picks seq-picks--sections">
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
-                    { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
+                    { key: 'live_now', title: '● LIVE NOW · IN PLAY', filter: (c) => c.section === 'live_now' },
                     { key: 'this_week', title: 'THIS WEEKEND · MW16', filter: (c) => c.section === 'this_week' },
                     { key: 'last_week', title: 'LAST WEEKEND · MW14–15', filter: (c) => c.section === 'last_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
