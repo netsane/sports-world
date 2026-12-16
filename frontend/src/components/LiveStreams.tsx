@@ -25,7 +25,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
     title: 'SOCCER · NOW PLAYING',
     description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
+    playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw',
     is_active: true,
     created_at: new Date().toISOString(),
   },
@@ -152,7 +152,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     };
 
     const thisWeek = WEEKEND_FIXTURES.filter(
-      (f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15')
+      (f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('16')
     )
       .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
       .map((f) => toChannel(f, 'this_week'));
@@ -161,7 +161,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       (f) =>
         f.window === 'last_week' ||
         String(f.event_week || '').startsWith('14') ||
-        (f.status === 'done' && !String(f.event_week || '').startsWith('15'))
+        String(f.event_week || '').startsWith('15')
     )
       .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
       .map((f) => toChannel(f, 'last_week'));
@@ -296,7 +296,7 @@ export function LiveStreams({
       setStageTitle(title);
       setChannelIndex(0);
     }
-    if (externalRequestFill) setStageFill(true);
+    setStageFill(true);
     window.requestAnimationFrame(() => {
       document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -626,8 +626,8 @@ export function LiveStreams({
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
                     { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
-                    { key: 'this_week', title: 'THIS WEEK · MW15', filter: (c) => c.section === 'this_week' },
-                    { key: 'last_week', title: 'LAST WEEK · MW14', filter: (c) => c.section === 'last_week' },
+                    { key: 'this_week', title: 'THIS WEEKEND · MW16', filter: (c) => c.section === 'this_week' },
+                    { key: 'last_week', title: 'LAST WEEKEND · MW14–15', filter: (c) => c.section === 'last_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
                     { key: 'kickoffs', title: 'KICKOFF BOARD · EAT', filter: (c) => c.section === 'kickoffs' },
                   ];
@@ -738,15 +738,15 @@ export function LiveStreams({
 
       <div className="panel">
         <div className="panel-head">
-          <h2>THIS WEEK · Kickoffs (EAT)</h2>
+          <h2>THIS WEEKEND · MW16 Kickoffs (EAT)</h2>
           <span className="muted">
-            {currentKickoffs.filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15')).length} matches
+            {currentKickoffs.filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('16')).length} matches
           </span>
         </div>
         <div className="panel-body">
           <div className="camel-cards">
             {currentKickoffs
-              .filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('15'))
+              .filter((f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('16'))
               .map((f) => {
                 const stream = WEEKEND_STREAMS.find(
                   (s) => s.fixture_id === f.id || s.stream_key === f.stream_key
@@ -804,15 +804,15 @@ export function LiveStreams({
 
       <div className="panel">
         <div className="panel-head">
-          <h2>LAST WEEK · Results (EAT)</h2>
+          <h2>LAST WEEKEND · MW14–15 Results (EAT)</h2>
           <span className="muted">
-            {currentKickoffs.filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14')).length} matches
+            {currentKickoffs.filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14') || String(f.event_week || '').startsWith('15')).length} matches
           </span>
         </div>
         <div className="panel-body">
           <div className="camel-cards">
             {currentKickoffs
-              .filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14'))
+              .filter((f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14') || String(f.event_week || '').startsWith('15'))
               .map((f) => {
                 const stream = WEEKEND_STREAMS.find(
                   (s) => s.fixture_id === f.id || s.stream_key === f.stream_key

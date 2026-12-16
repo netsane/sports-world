@@ -232,7 +232,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-12T18:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-ful-bre",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-02",
@@ -250,7 +250,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-12T18:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-ips-new",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-03",
@@ -268,7 +268,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-12T18:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-liv-lee",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-04",
@@ -286,7 +286,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-12T20:30:00+03:00",
     status: "done",
     stream_key: "pl-mw15-mci-che",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-05",
@@ -304,7 +304,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-13T17:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-ars-bou",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-06",
@@ -322,7 +322,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-13T17:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-bha-eve",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-07",
@@ -340,7 +340,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-13T17:00:00+03:00",
     status: "done",
     stream_key: "pl-mw15-sun-for",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-08",
@@ -358,7 +358,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     kickoff_eat: "2026-12-13T19:30:00+03:00",
     status: "done",
     stream_key: "pl-mw15-cov-avl",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-09",
@@ -368,15 +368,15 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     season: "2026–27 Premier League",
     home_team: "Crystal Palace",
     away_team: "Manchester United",
-    home_score: 0,
-    away_score: 0,
-    outcome: "tie",
-    summary: "Evening kickoff · Selhurst Park · 19:00 GMT / 22:00 EAT.",
+    home_score: 2,
+    away_score: 1,
+    outcome: "home won",
+    summary: "Mateta brace · Palace 2-1 Man United at Selhurst Park.",
     venue: "Selhurst Park, London",
     kickoff_eat: "2026-12-13T22:00:00+03:00",
-    status: "live",
+    status: "done",
     stream_key: "pl-mw15-cry-mun",
-    window: "this_weekend"
+    window: "last_week"
   },
   {
     id: "pl-mw15-10",
@@ -386,16 +386,181 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     season: "2026–27 Premier League",
     home_team: "Hull City",
     away_team: "Tottenham Hotspur",
+    home_score: 2,
+    away_score: 0,
+    outcome: "home won",
+    summary: "Hull 2-0 Tottenham · Kinsky OG, McBurnie pen.",
+    venue: "MKM Stadium, Hull",
+    kickoff_eat: "2026-12-14T23:00:00+03:00",
+    status: "done",
+    stream_key: "pl-mw15-hul-tot",
+    window: "last_week"
+  }
+  ,
+  // —— THIS WEEKEND MW16 · 19–20 Dec 2026 EAT ——
+  {
+    id: "pl-mw16-01",
+    match_day: "Saturday, Dec 19, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Brentford",
+    away_team: "Newcastle United",
     home_score: 0,
     away_score: 0,
     outcome: "tie",
-    summary: "Monday night · 20:00 GMT / 23:00 EAT.",
-    venue: "MKM Stadium, Hull",
-    kickoff_eat: "2026-12-14T23:00:00+03:00",
+    summary: "Early kickoff · Gtech Community Stadium.",
+    venue: "Gtech Community Stadium, Brentford",
+    kickoff_eat: "2026-12-19T15:30:00+03:00",
     status: "scheduled",
-    stream_key: "pl-mw15-hul-tot",
+    stream_key: "pl-mw16-bre-new",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-02",
+    match_day: "Saturday, Dec 19, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Leeds United",
+    away_team: "Fulham",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Elland Road · 15:00 GMT.",
+    venue: "Elland Road, Leeds",
+    kickoff_eat: "2026-12-19T18:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-lee-ful",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-03",
+    match_day: "Saturday, Dec 19, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Manchester City",
+    away_team: "Hull City",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Etihad Stadium.",
+    venue: "Etihad Stadium, Manchester",
+    kickoff_eat: "2026-12-19T18:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-mci-hul",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-04",
+    match_day: "Saturday, Dec 19, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "AFC Bournemouth",
+    away_team: "Coventry City",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Vitality Stadium.",
+    venue: "Vitality Stadium, Bournemouth",
+    kickoff_eat: "2026-12-19T18:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-bou-cov",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-05",
+    match_day: "Saturday, Dec 19, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Liverpool",
+    away_team: "Tottenham Hotspur",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Anfield · late Saturday kickoff.",
+    venue: "Anfield, Liverpool",
+    kickoff_eat: "2026-12-19T20:30:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-liv-tot",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-06",
+    match_day: "Sunday, Dec 20, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Brighton & Hove Albion",
+    away_team: "Ipswich Town",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Amex Stadium.",
+    venue: "American Express Stadium, Falmer",
+    kickoff_eat: "2026-12-20T17:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-bha-ips",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-07",
+    match_day: "Sunday, Dec 20, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Nottingham Forest",
+    away_team: "Everton",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "City Ground.",
+    venue: "City Ground, Nottingham",
+    kickoff_eat: "2026-12-20T17:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-for-eve",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-08",
+    match_day: "Sunday, Dec 20, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Sunderland",
+    away_team: "Crystal Palace",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Stadium of Light.",
+    venue: "Stadium of Light, Sunderland",
+    kickoff_eat: "2026-12-20T17:00:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-sun-cry",
+    window: "this_weekend"
+  },
+  {
+    id: "pl-mw16-09",
+    match_day: "Sunday, Dec 20, 2026",
+    event_week: "16 of 38",
+    league: "Premier League",
+    season: "2026–27 Premier League",
+    home_team: "Arsenal",
+    away_team: "Manchester United",
+    home_score: 0,
+    away_score: 0,
+    outcome: "tie",
+    summary: "Emirates · North London vs United.",
+    venue: "Emirates Stadium, London",
+    kickoff_eat: "2026-12-20T19:30:00+03:00",
+    status: "scheduled",
+    stream_key: "pl-mw16-ars-mun",
     window: "this_weekend"
   }
+
 ];
 
 export const WEEKEND_STREAMSexport const WEEKEND_STREAMS: WeekendStream[] = [
@@ -706,9 +871,9 @@ export const WEEKEND_HIGHLIGHTS: WeekendHighlight[] = [
 
 /** Last week results (MW14) + this weekend (MW15) helpers */
 export const LAST_WEEK_FIXTURES = WEEKEND_FIXTURES.filter(
-  (f) => f.window === 'last_week' || f.event_week.startsWith('14') || f.status === 'done'
+  (f) => f.window === 'last_week' || String(f.event_week || '').startsWith('14') || String(f.event_week || '').startsWith('15')
 );
 export const THIS_WEEKEND_FIXTURES = WEEKEND_FIXTURES.filter(
-  (f) => f.window === 'this_weekend' || f.event_week.startsWith('15')
+  (f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('16')
 );
 export const SCHEDULE_BOARD_FIXTURES = WEEKEND_FIXTURES;

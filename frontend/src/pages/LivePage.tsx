@@ -71,7 +71,7 @@ function weekendToPlFixtures(): PlFixture[] {
 
 /** Public live HLS that is always on (CORS *). Used when local MediaMTX is down. */
 const ALWAYS_ON_LIVE =
-  'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8';
+  'https://www.youtube.com/watch?v=rnMOttMTmdw';
 
 function isLocalEncoderUrl(url?: string | null): boolean {
   if (!url) return false;
@@ -225,7 +225,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
     () =>
       mw14Fixtures.filter((f) => {
         const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
-        return wk?.window === 'this_weekend' || String(wk?.event_week || '').startsWith('15');
+        return wk?.window === 'this_weekend' || String(wk?.event_week || '').startsWith('16');
       }),
     [mw14Fixtures]
   );
@@ -233,7 +233,11 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
     () =>
       mw14Fixtures.filter((f) => {
         const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
-        return wk?.window === 'last_week' || String(wk?.event_week || '').startsWith('14');
+        return (
+          wk?.window === 'last_week' ||
+          String(wk?.event_week || '').startsWith('14') ||
+          String(wk?.event_week || '').startsWith('15')
+        );
       }),
     [mw14Fixtures]
   );
@@ -436,8 +440,8 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
           <div className="panel-body camel-board__body">
             <section className="camel-section">
               <header className="camel-section__head">
-                <h3>THIS WEEK</h3>
-                <span>{thisWeekFixtures.length} matches · MW15</span>
+                <h3>THIS WEEKEND</h3>
+                <span>{thisWeekFixtures.length} matches · MW16 · 19–20 Dec</span>
               </header>
               <div className="camel-cards">
                 {thisWeekFixtures.map((f) => {
@@ -483,8 +487,8 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
 
             <section className="camel-section">
               <header className="camel-section__head">
-                <h3>LAST WEEK</h3>
-                <span>{lastWeekFixtures.length} results · MW14</span>
+                <h3>LAST WEEKEND</h3>
+                <span>{lastWeekFixtures.length} results · MW14–15</span>
               </header>
               <div className="camel-cards">
                 {lastWeekFixtures.map((f) => (
