@@ -292,20 +292,29 @@ export function LiveStreams({
   // Board selection (Now & Upcoming) → stage + TRANSMITTING panel
   useEffect(() => {
     if (!externalStageTicket && !externalStageUrl && !externalTransmission) return;
-    const url = (externalStageUrl && externalStageUrl.trim()) || FALLBACK_FAST_STREAMS[0]?.playback_url || '';
+    const url = (externalStageUrl && externalStageUrl.trim()) || '';
     const title = externalTransmission
       ? `SOCCER · ${externalTransmission.home} vs ${externalTransmission.away}`
       : externalStageTitle || 'SOCCER · NOW PLAYING';
     if (url) {
       setStageUrl(url);
       setStageTitle(title);
-      setChannelIndex(0);
+      // Align sequential highlight to THIS fixture — never jump to Dec 5 CH1
+      const fid = externalTransmission?.id;
+      let idx = -1;
+      if (fid) {
+        idx = sequence.findIndex((s) => s.id === `fx-${fid}` || s.id === fid);
+      }
+      if (idx < 0 && url) {
+        idx = sequence.findIndex((s) => s.url === url || s.url.includes(fid || '___'));
+      }
+      if (idx >= 0) setChannelIndex(idx);
     }
     setStageFill(true);
     window.requestAnimationFrame(() => {
       document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-  }, [externalStageTicket, externalStageUrl, externalStageTitle, externalTransmission, externalRequestFill]);
+  }, [externalStageTicket, externalStageUrl, externalStageTitle, externalTransmission, externalRequestFill, sequence]);
 
 
   const videoRef = useRef<HTMLVideoElement>(null);
