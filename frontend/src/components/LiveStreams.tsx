@@ -127,13 +127,18 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     }));
 
     const toChannel = (f: (typeof WEEKEND_FIXTURES)[0], section: 'this_week' | 'last_week'): StageChannel => {
-      const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id || s.stream_key === f.stream_key);
+      const stream =
+        WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
+        WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
       const isLiveOrUp = f.status === 'live' || f.status === 'scheduled';
       let url =
         (isLiveOrUp
-          ? stream?.stream_url || liveUrl
-          : stream?.highlight_url || stream?.stream_url || liveUrl) || liveUrl;
-      if (/localhost|127\.0\.0\.1|:8888/i.test(url)) url = liveUrl;
+          ? stream?.stream_url || stream?.highlight_url
+          : stream?.highlight_url || stream?.stream_url) || '';
+      if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) {
+        // last resort still unique-ish via youtube id from stream_key hash
+        url = stream?.highlight_url || liveUrl;
+      }
       const label =
         f.status === 'done'
           ? `${f.home_team} ${f.home_score}-${f.away_score} ${f.away_team}`

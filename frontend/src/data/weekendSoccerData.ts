@@ -58,7 +58,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Stamford Bridge, London",
     kickoff_eat: "2026-12-05T15:30:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-che-liv"
+    stream_key: "pl-mw14-che-liv",
+    window: "last_week"
   },
   {
     id: "pl-mw14-02",
@@ -75,7 +76,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Vitality Stadium, Bournemouth",
     kickoff_eat: "2026-12-05T18:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-bou-hul"
+    stream_key: "pl-mw14-bou-hul",
+    window: "last_week"
   },
   {
     id: "pl-mw14-03",
@@ -92,7 +94,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Villa Park, Birmingham",
     kickoff_eat: "2026-12-05T18:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-avl-cry"
+    stream_key: "pl-mw14-avl-cry",
+    window: "last_week"
   },
   {
     id: "pl-mw14-04",
@@ -109,7 +112,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Elland Road, Leeds",
     kickoff_eat: "2026-12-05T18:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-lee-ips"
+    stream_key: "pl-mw14-lee-ips",
+    window: "last_week"
   },
   {
     id: "pl-mw14-05",
@@ -126,7 +130,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Old Trafford, Manchester",
     kickoff_eat: "2026-12-05T19:35:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-mun-cov"
+    stream_key: "pl-mw14-mun-cov",
+    window: "last_week"
   },
   {
     id: "pl-mw14-06",
@@ -143,7 +148,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "City Ground, Nottingham",
     kickoff_eat: "2026-12-05T20:30:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-nfo-bha"
+    stream_key: "pl-mw14-nfo-bha",
+    window: "last_week"
   },
   {
     id: "pl-mw14-07",
@@ -160,7 +166,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Gtech Community Stadium, Brentford",
     kickoff_eat: "2026-12-05T23:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-bre-mci"
+    stream_key: "pl-mw14-bre-mci",
+    window: "last_week"
   },
   {
     id: "pl-mw14-08",
@@ -177,7 +184,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "Hill Dickinson Stadium, Liverpool",
     kickoff_eat: "2026-12-06T17:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-eve-ful"
+    stream_key: "pl-mw14-eve-ful",
+    window: "last_week"
   },
   {
     id: "pl-mw14-09",
@@ -194,7 +202,8 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
     venue: "St. James' Park, Newcastle",
     kickoff_eat: "2026-12-06T17:00:00+03:00",
     status: "done",
-    stream_key: "pl-mw14-new-sun"
+    stream_key: "pl-mw14-new-sun",
+    window: "last_week"
   },
   {
     id: "pl-mw14-10",
@@ -567,167 +576,190 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
   {
     stream_key: "pl-mw14-che-liv",
     fixture_id: "pl-mw14-01",
-    title: "Chelsea 3-0 Liverpool — Stamford Bridge",
-    fixture_label: "Chelsea 3 - 0 Liverpool",
+    title: "Chelsea 3-0 Liverpool — Saturday, Dec 5, 2026",
+    fixture_label: "Chelsea 3-0 Liverpool",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-che-liv/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-che-liv",
+    stream_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/Y3tA5LhWotZiRAng_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-bou-hul",
     fixture_id: "pl-mw14-02",
-    title: "Bournemouth 0-2 Hull City — Vitality Stadium",
-    fixture_label: "Bournemouth 0 - 2 Hull City",
+    title: "AFC Bournemouth 0-2 Hull City — Saturday, Dec 5, 2026",
+    fixture_label: "AFC Bournemouth 0-2 Hull City",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-bou-hul/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-bou-hul",
+    stream_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/EQ1Z2q5ASk93kGtd_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-avl-cry",
     fixture_id: "pl-mw14-03",
-    title: "Aston Villa 3-3 Crystal Palace — Villa Park",
-    fixture_label: "Aston Villa 3 - 3 Crystal Palace",
+    title: "Aston Villa 3-3 Crystal Palace — Saturday, Dec 5, 2026",
+    fixture_label: "Aston Villa 3-3 Crystal Palace",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-avl-cry/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-avl-cry",
+    stream_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/Dx86B56FYsi4H1X0_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-lee-ips",
     fixture_id: "pl-mw14-04",
-    title: "Leeds United 2-1 Ipswich Town — Elland Road",
-    fixture_label: "Leeds United 2 - 1 Ipswich Town",
+    title: "Leeds United 2-1 Ipswich Town — Saturday, Dec 5, 2026",
+    fixture_label: "Leeds United 2-1 Ipswich Town",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-lee-ips/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-lee-ips",
+    stream_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/fjMBgD3DxLNmL_2u_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-mun-cov",
     fixture_id: "pl-mw14-05",
-    title: "Manchester United 3-1 Coventry City — Old Trafford",
-    fixture_label: "Manchester United 3 - 1 Coventry City",
+    title: "Manchester United 3-1 Coventry City — Saturday, Dec 5, 2026",
+    fixture_label: "Manchester United 3-1 Coventry City",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-mun-cov/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-mun-cov",
+    stream_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/2DjFMpV70-wSzpy7_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-nfo-bha",
     fixture_id: "pl-mw14-06",
-    title: "Nottingham Forest 0-0 Brighton — City Ground",
-    fixture_label: "Nottingham Forest 0 - 0 Brighton",
+    title: "Nottingham Forest 0-0 Brighton & Hove Albion — Saturday, Dec 5, 2026",
+    fixture_label: "Nottingham Forest 0-0 Brighton & Hove Albion",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-nfo-bha/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-nfo-bha",
+    stream_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/k1mQ3-JIoCkkM_9n_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-bre-mci",
     fixture_id: "pl-mw14-07",
-    title: "Brentford 1-1 Manchester City — Gtech Community Stadium",
-    fixture_label: "Brentford 1 - 1 Manchester City",
+    title: "Brentford 1-1 Manchester City — Saturday, Dec 5, 2026",
+    fixture_label: "Brentford 1-1 Manchester City",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-bre-mci/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-bre-mci",
+    stream_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/Xk2o3U4eWb387CmD_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-eve-ful",
     fixture_id: "pl-mw14-08",
-    title: "Everton 2-2 Fulham — Hill Dickinson Stadium",
-    fixture_label: "Everton 2 - 2 Fulham",
+    title: "Everton 2-2 Fulham — Sunday, Dec 6, 2026",
+    fixture_label: "Everton 2-2 Fulham",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-eve-ful/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-eve-ful",
+    stream_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/4-GJHsElnAm0VEE9_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-new-sun",
     fixture_id: "pl-mw14-09",
-    title: "Newcastle 0-1 Sunderland — St. James' Park",
-    fixture_label: "Newcastle 0 - 1 Sunderland",
+    title: "Newcastle United 0-1 Sunderland — Sunday, Dec 6, 2026",
+    fixture_label: "Newcastle United 0-1 Sunderland",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-new-sun/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-new-sun",
+    stream_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    fallback_url: "",
     highlight_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/34uz3kAjdI2g5K0f_768x432.jpg",
+    poster_url: "",
     status: "replay"
   },
   {
     stream_key: "pl-mw14-tot-ars",
     fixture_id: "pl-mw14-10",
-    title: "Tottenham 1-1 Arsenal — Tottenham Hotspur Stadium",
-    fixture_label: "Tottenham 1 - 1 Arsenal",
+    title: "Tottenham Hotspur 1-1 Arsenal — Sunday, Dec 6, 2026",
+    fixture_label: "Tottenham Hotspur 1-1 Arsenal",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "http://localhost:8888/pl-mw14-tot-ars/index.m3u8",
-    fallback_url: "rtsp://localhost:8554/pl-mw14-tot-ars",
-    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
-    poster_url: "https://ssl.gstatic.com/onebox/media/sports/videos/vita/10jMu8-7u8LuBrpy_768x432.jpg",
-    status: "replay"
-  }
-  
-
-  ,
-  {
-    stream_key: "pl-mw15-cry-mun",
-    fixture_id: "pl-mw15-09",
-    title: "Crystal Palace vs Manchester United — LIVE",
-    fixture_label: "Crystal Palace vs Manchester United",
-    match_day: "Sunday, Dec 13, 2026",
-    competition: "Premier League",
-    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    stream_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
     fallback_url: "",
-    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
     poster_url: "",
-    status: "live"
+    status: "replay"
   },
   {
-    stream_key: "pl-mw15-hul-tot",
-    fixture_id: "pl-mw15-10",
-    title: "Hull City vs Tottenham — scheduled",
-    fixture_label: "Hull City vs Tottenham",
-    match_day: "Monday, Dec 14, 2026",
+    stream_key: "pl-mw15-ful-bre",
+    fixture_id: "pl-mw15-01",
+    title: "Fulham 0-2 Brentford — Saturday, Dec 12, 2026",
+    fixture_label: "Fulham 0-2 Brentford",
+    match_day: "Saturday, Dec 12, 2026",
     competition: "Premier League",
-    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    stream_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
     fallback_url: "",
-    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
     poster_url: "",
-    status: "live"
+    status: "replay"
+  },
+  {
+    stream_key: "pl-mw15-ips-new",
+    fixture_id: "pl-mw15-02",
+    title: "Ipswich Town 0-3 Newcastle United — Saturday, Dec 12, 2026",
+    fixture_label: "Ipswich Town 0-3 Newcastle United",
+    match_day: "Saturday, Dec 12, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    poster_url: "",
+    status: "replay"
+  },
+  {
+    stream_key: "pl-mw15-liv-lee",
+    fixture_id: "pl-mw15-03",
+    title: "Liverpool 0-0 Leeds United — Saturday, Dec 12, 2026",
+    fixture_label: "Liverpool 0-0 Leeds United",
+    match_day: "Saturday, Dec 12, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    poster_url: "",
+    status: "replay"
+  },
+  {
+    stream_key: "pl-mw15-mci-che",
+    fixture_id: "pl-mw15-04",
+    title: "Manchester City 3-3 Chelsea — Saturday, Dec 12, 2026",
+    fixture_label: "Manchester City 3-3 Chelsea",
+    match_day: "Saturday, Dec 12, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    poster_url: "",
+    status: "replay"
   },
   {
     stream_key: "pl-mw15-ars-bou",
     fixture_id: "pl-mw15-05",
-    title: "Arsenal 4-1 Bournemouth — highlights",
-    fixture_label: "Arsenal 4 - 1 Bournemouth",
+    title: "Arsenal 4-1 AFC Bournemouth — Sunday, Dec 13, 2026",
+    fixture_label: "Arsenal 4-1 AFC Bournemouth",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
     stream_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
@@ -739,8 +771,8 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
   {
     stream_key: "pl-mw15-bha-eve",
     fixture_id: "pl-mw15-06",
-    title: "Brighton 2-1 Everton — highlights",
-    fixture_label: "Brighton 2 - 1 Everton",
+    title: "Brighton & Hove Albion 2-1 Everton — Sunday, Dec 13, 2026",
+    fixture_label: "Brighton & Hove Albion 2-1 Everton",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
     stream_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
@@ -750,10 +782,23 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     status: "replay"
   },
   {
+    stream_key: "pl-mw15-sun-for",
+    fixture_id: "pl-mw15-07",
+    title: "Sunderland 2-2 Nottingham Forest — Sunday, Dec 13, 2026",
+    fixture_label: "Sunderland 2-2 Nottingham Forest",
+    match_day: "Sunday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    poster_url: "",
+    status: "replay"
+  },
+  {
     stream_key: "pl-mw15-cov-avl",
     fixture_id: "pl-mw15-08",
-    title: "Coventry 0-6 Aston Villa — highlights",
-    fixture_label: "Coventry 0 - 6 Aston Villa",
+    title: "Coventry City 0-6 Aston Villa — Sunday, Dec 13, 2026",
+    fixture_label: "Coventry City 0-6 Aston Villa",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
     stream_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
@@ -761,8 +806,150 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
     poster_url: "",
     status: "replay"
+  },
+  {
+    stream_key: "pl-mw15-cry-mun",
+    fixture_id: "pl-mw15-09",
+    title: "Crystal Palace 2-1 Manchester United — Sunday, Dec 13, 2026",
+    fixture_label: "Crystal Palace 2-1 Manchester United",
+    match_day: "Sunday, Dec 13, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "replay"
+  },
+  {
+    stream_key: "pl-mw15-hul-tot",
+    fixture_id: "pl-mw15-10",
+    title: "Hull City 2-0 Tottenham Hotspur — Monday, Dec 14, 2026",
+    fixture_label: "Hull City 2-0 Tottenham Hotspur",
+    match_day: "Monday, Dec 14, 2026",
+    competition: "Premier League",
+    stream_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    fallback_url: "",
+    highlight_url: "https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8",
+    poster_url: "",
+    status: "replay"
+  },
+  {
+    stream_key: "pl-mw16-bre-new",
+    fixture_id: "pl-mw16-01",
+    title: "Brentford vs Newcastle United — Saturday, Dec 19, 2026",
+    fixture_label: "Brentford vs Newcastle United",
+    match_day: "Saturday, Dec 19, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-lee-ful",
+    fixture_id: "pl-mw16-02",
+    title: "Leeds United vs Fulham — Saturday, Dec 19, 2026",
+    fixture_label: "Leeds United vs Fulham",
+    match_day: "Saturday, Dec 19, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-mci-hul",
+    fixture_id: "pl-mw16-03",
+    title: "Manchester City vs Hull City — Saturday, Dec 19, 2026",
+    fixture_label: "Manchester City vs Hull City",
+    match_day: "Saturday, Dec 19, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-bou-cov",
+    fixture_id: "pl-mw16-04",
+    title: "AFC Bournemouth vs Coventry City — Saturday, Dec 19, 2026",
+    fixture_label: "AFC Bournemouth vs Coventry City",
+    match_day: "Saturday, Dec 19, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-liv-tot",
+    fixture_id: "pl-mw16-05",
+    title: "Liverpool vs Tottenham Hotspur — Saturday, Dec 19, 2026",
+    fixture_label: "Liverpool vs Tottenham Hotspur",
+    match_day: "Saturday, Dec 19, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-bha-ips",
+    fixture_id: "pl-mw16-06",
+    title: "Brighton & Hove Albion vs Ipswich Town — Sunday, Dec 20, 2026",
+    fixture_label: "Brighton & Hove Albion vs Ipswich Town",
+    match_day: "Sunday, Dec 20, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-for-eve",
+    fixture_id: "pl-mw16-07",
+    title: "Nottingham Forest vs Everton — Sunday, Dec 20, 2026",
+    fixture_label: "Nottingham Forest vs Everton",
+    match_day: "Sunday, Dec 20, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-sun-cry",
+    fixture_id: "pl-mw16-08",
+    title: "Sunderland vs Crystal Palace — Sunday, Dec 20, 2026",
+    fixture_label: "Sunderland vs Crystal Palace",
+    match_day: "Sunday, Dec 20, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    poster_url: "",
+    status: "live"
+  },
+  {
+    stream_key: "pl-mw16-ars-mun",
+    fixture_id: "pl-mw16-09",
+    title: "Arsenal vs Manchester United — Sunday, Dec 20, 2026",
+    fixture_label: "Arsenal vs Manchester United",
+    match_day: "Sunday, Dec 20, 2026",
+    competition: "Premier League",
+    stream_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
+    fallback_url: "",
+    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
+    poster_url: "",
+    status: "live"
   }
-
 ];
 
 export const WEEKEND_HIGHLIGHTS: WeekendHighlight[] = [

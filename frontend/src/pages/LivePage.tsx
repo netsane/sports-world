@@ -83,17 +83,19 @@ function isLocalEncoderUrl(url?: string | null): boolean {
  * Skip dead local MediaMTX paths (they cause 403/CORS in the browser).
  * Fall back to YouTube highlight, then always-on public live HLS.
  */
-/** Live/scheduled → live HLS. Finished → match highlight if any, else live. */
+/** Always resolve THIS fixture's own URL — never fall back to another match. */
 function playUrlForFixture(fixtureId?: string, _home?: string, _away?: string): string {
-  const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId || s.stream_key === fixtureId);
+  if (!fixtureId) return ALWAYS_ON_LIVE;
+  const stream =
+    WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId) ||
+    WEEKEND_STREAMS.find((s) => s.stream_key === fixtureId);
   const fix = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
-  if (fix?.status === 'live' || fix?.status === 'scheduled' || fix?.status === 'live') {
-    if (stream?.stream_url && !isLocalEncoderUrl(stream.stream_url)) return stream.stream_url;
-    return ALWAYS_ON_LIVE;
+  const pick = (u?: string | null) => (u && !isLocalEncoderUrl(u) ? u : '');
+  // Prefer highlight for finished, stream for live/scheduled — both unique per fixture
+  if (fix?.status === 'done') {
+    return pick(stream?.highlight_url) || pick(stream?.stream_url) || ALWAYS_ON_LIVE;
   }
-  if (stream?.highlight_url && !isLocalEncoderUrl(stream.highlight_url)) return stream.highlight_url;
-  if (stream?.stream_url && !isLocalEncoderUrl(stream.stream_url)) return stream.stream_url;
-  return ALWAYS_ON_LIVE;
+  return pick(stream?.stream_url) || pick(stream?.highlight_url) || ALWAYS_ON_LIVE;
 }
 
 export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
@@ -438,88 +440,77 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
             </span>
           </div>
           <div className="panel-body camel-board__body">
-            <section className="camel-section">
-              <header className="camel-section__head">
-                <h3>THIS WEEKEND</h3>
-                <span>{thisWeekFixtures.length} matches · MW16 · 19–20 Dec</span>
-              </header>
-              <div className="camel-cards">
-                {thisWeekFixtures.map((f) => {
-                  const live = f.status === 'Live';
-                  const up = f.status === 'Scheduled';
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}${live ? ' is-live' : ''}`}
-                      onClick={() => {
-                        setSelectedPl(f);
-                        onFocusFixture?.(f);
-                        playFixture(f.id, f.home_team, f.away_team);
-                      }}
-                    >
-                      <div className="camel-card__top">
-                        <span className="camel-card__badge">
-                          {live ? 'LIVE' : up ? 'UPCOMING' : 'FT'}
-                        </span>
-                        <span className="camel-card__time">
-                          {f.starts_at ? fmtEat(f.starts_at) : 'TBC'}
-                        </span>
+            {(['this', 'last'] as const).map((kind) => {
+              const list = kind === 'this' ? thisWeekFixtures : lastWeekFixtures;
+              const title = kind === 'this' ? 'THIS WEEKEND · UPCOMING' : 'LAST WEEKEND · RESULTS';
+              const sub =
+                kind === 'this'
+                  ? `${list.length} matches · MW16 · 19–20 Dec`
+                  : `${list.length} matches · MW14 Dec 5–6 · MW15 Dec 12–14`;
+              const byDay = list.reduce<Record<string, typeof list>>((acc, f) => {
+                const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
+                const day = wk?.match_day || (f.starts_at ? fmtEat(f.starts_at).slice(0, 12) : 'Matchday');
+                (acc[day] ||= []).push(f);
+                return acc;
+              }, {});
+              const days = Object.keys(byDay);
+              return (
+                <section key={kind} className="camel-section">
+                  <header className="camel-section__head">
+                    <h3>{title}</h3>
+                    <span>{sub}</span>
+                  </header>
+                  {days.map((day) => (
+                    <div key={day} style={{ marginBottom: 14 }}>
+                      <div className="seq-section__title" style={{ marginBottom: 8 }}>
+                        {day}
                       </div>
-                      <div className="camel-card__teams">
-                        <span>{f.home_team}</span>
-                        <strong>
-                          {f.status === 'Finished'
-                            ? `${f.home_score ?? 0} – ${f.away_score ?? 0}`
-                            : 'vs'}
-                        </strong>
-                        <span>{f.away_team}</span>
+                      <div className="camel-cards">
+                        {byDay[day].map((f) => {
+                          const live = f.status === 'Live';
+                          const up = f.status === 'Scheduled';
+                          const ft = f.status === 'Finished';
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}${live ? ' is-live' : ''}`}
+                              onClick={() => {
+                                setSelectedPl(f);
+                                onFocusFixture?.(f);
+                                playFixture(f.id, f.home_team, f.away_team);
+                              }}
+                            >
+                              <div className="camel-card__top">
+                                <span className="camel-card__badge">
+                                  {live ? 'LIVE' : up ? 'UPCOMING' : 'FT'}
+                                </span>
+                                <span className="camel-card__time">
+                                  {f.starts_at ? fmtEat(f.starts_at) : 'TBC'}
+                                </span>
+                              </div>
+                              <div className="camel-card__teams">
+                                <span>{f.home_team}</span>
+                                <strong>
+                                  {ft
+                                    ? `${f.home_score ?? 0} – ${f.away_score ?? 0}`
+                                    : 'vs'}
+                                </strong>
+                                <span>{f.away_team}</span>
+                              </div>
+                              <div className="camel-card__foot">
+                                {f.id} · Full screen play
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
-                      <div className="camel-card__foot">Premier League · Tap full screen</div>
-                    </button>
-                  );
-                })}
-                {!thisWeekFixtures.length ? (
-                  <p className="muted">No this-week fixtures loaded.</p>
-                ) : null}
-              </div>
-            </section>
-
-            <section className="camel-section">
-              <header className="camel-section__head">
-                <h3>LAST WEEKEND</h3>
-                <span>{lastWeekFixtures.length} results · MW14–15</span>
-              </header>
-              <div className="camel-cards">
-                {lastWeekFixtures.map((f) => (
-                  <button
-                    key={`lw-${f.id}`}
-                    type="button"
-                    className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setSelectedPl(f);
-                      onFocusFixture?.(f);
-                      playFixture(f.id, f.home_team, f.away_team);
-                    }}
-                  >
-                    <div className="camel-card__top">
-                      <span className="camel-card__badge">FT</span>
-                      <span className="camel-card__time">
-                        {f.starts_at ? fmtEat(f.starts_at) : ''}
-                      </span>
                     </div>
-                    <div className="camel-card__teams">
-                      <span>{f.home_team}</span>
-                      <strong>
-                        {f.home_score ?? 0} – {f.away_score ?? 0}
-                      </strong>
-                      <span>{f.away_team}</span>
-                    </div>
-                    <div className="camel-card__foot">Premier League · Tap full screen</div>
-                  </button>
-                ))}
-              </div>
-            </section>
+                  ))}
+                  {!list.length ? <p className="muted">No fixtures in this section.</p> : null}
+                </section>
+              );
+            })}
           </div>
         </div>
 
