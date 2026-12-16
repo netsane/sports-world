@@ -563,7 +563,7 @@ export const WEEKEND_FIXTURES: WeekendFixture[] = [
 
 ];
 
-export const WEEKEND_STREAMSexport const WEEKEND_STREAMS: WeekendStream[] = [
+export const WEEKEND_STREAMS: WeekendStream[] = [
   {
     stream_key: "pl-mw14-che-liv",
     fixture_id: "pl-mw14-01",
