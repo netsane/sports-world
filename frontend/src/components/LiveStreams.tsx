@@ -120,40 +120,19 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       section: 'live_now' as const,
     }));
 
-    // LIVE NOW: fixtures whose kickoff window is currently in progress (kickoff → +2h)
-    const liveNowFx: StageChannel[] = WEEKEND_FIXTURES.filter((f) => {
-      if (f.status === 'live') return true;
-      if (f.status === 'done' || f.status === 'scheduled') {
-        const start = Date.parse(f.kickoff_eat);
-        if (!Number.isFinite(start)) return false;
-        return nowMs >= start && nowMs <= start + 2.5 * 3600 * 1000;
-      }
-      return false;
-    }).map((f) => {
+    const resolveUrl = (f: (typeof WEEKEND_FIXTURES)[0]): string => {
       const stream =
         WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
         WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
-      const url = stream?.stream_url || stream?.highlight_url || liveUrl;
-      return {
-        id: `live-${f.id}`,
-        title: `LIVE NOW · ${f.home_team} vs ${f.away_team}`,
-        url,
-        kind: 'fixture' as const,
-        section: 'live_now' as const,
-        kickoffEat: f.kickoff_eat,
-        fixtureLabel: `${f.home_team} vs ${f.away_team}`,
-      };
-    });
-
-    const toChannel = (f: (typeof WEEKEND_FIXTURES)[0], section: 'this_week' | 'last_week'): StageChannel => {
-      const stream =
-        WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
-        WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
-      const isLiveOrUp = f.status === 'live' || f.status === 'scheduled';
       let url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
-      if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) {
-        url = liveUrl;
-      }
+      if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) url = liveUrl;
+      return url;
+    };
+
+    const toFixtureCh = (
+      f: (typeof WEEKEND_FIXTURES)[0],
+      section: 'this_week' | 'last_week'
+    ): StageChannel => {
       const label =
         f.status === 'done'
           ? `${f.home_team} ${f.home_score}-${f.away_score} ${f.away_team}`
@@ -162,8 +141,8 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
         f.status === 'live' ? 'LIVE' : f.status === 'scheduled' ? 'UPCOMING' : 'FT';
       return {
         id: `fx-${f.id}`,
-        title: `${statusBit} · ${label}`,
-        url,
+        title: `${statusBit} · ${label} · ${f.match_day}`,
+        url: resolveUrl(f),
         kind: 'fixture',
         section,
         kickoffEat: f.kickoff_eat,
@@ -171,22 +150,22 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       };
     };
 
-    const thisWeek = WEEKEND_FIXTURES.filter(
-      (f) => f.window === 'this_weekend' || String(f.event_week || '').startsWith('16')
-    )
-      .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
-      .map((f) => toChannel(f, 'this_week'));
-
-    const lastWeek = WEEKEND_FIXTURES.filter(
-      (f) =>
+    // LAST WEEKEND only: Dec 5–6 (MW14) + Dec 12–14 (MW15), strict date order
+    const lastWeekend = WEEKEND_FIXTURES.filter((f) => {
+      const wk = String(f.event_week || '');
+      return (
         f.window === 'last_week' ||
-        String(f.event_week || '').startsWith('14') ||
-        String(f.event_week || '').startsWith('15')
-    )
-      .sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)))
-      .map((f) => toChannel(f, 'last_week'));
+        wk.startsWith('14') ||
+        wk.startsWith('15') ||
+        /^2026-12-(0[5-7]|1[2-4])/.test(String(f.kickoff_eat || ''))
+      );
+    }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
 
-    // Deduplicate by id (done MW15 shouldn't appear in both)
+    const thisWeekend = WEEKEND_FIXTURES.filter((f) => {
+      const wk = String(f.event_week || '');
+      return f.window === 'this_weekend' || wk.startsWith('16');
+    }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+
     const seen = new Set<string>();
     const uniq = (list: StageChannel[]) =>
       list.filter((c) => {
@@ -195,26 +174,20 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
         return true;
       });
 
+    const lastCh = uniq(lastWeekend.map((f) => toFixtureCh(f, 'last_week')));
+    const thisCh = uniq(thisWeekend.map((f) => toFixtureCh(f, 'this_week')));
+
     const archives: StageChannel[] = SOCCER_ARCHIVE_2002.map((a) => ({
       id: a.id,
-      title: `SOCCER ${a.year} · ${a.title}`,
+      title: `ARCHIVE · ${a.year} · ${a.title}`,
       url: a.playUrl,
       kind: 'archive' as const,
       section: 'archive' as const,
       fixtureLabel: a.match,
     }));
 
-    const kickoff: StageChannel = {
-      id: 'kickoff-board',
-      title: 'SOCCER · All kickoffs (EAT)',
-      url: liveUrl,
-      kind: 'kickoff',
-      section: 'kickoffs',
-      kickoffEat: thisWeek.find((c) => c.kickoffEat)?.kickoffEat,
-    };
-
-    // Camel-style order: Live now → This week → Last week → Archive → Kickoffs
-    return [nowCh, ...standby, ...liveNowFx, ...uniq(thisWeek), ...uniq(lastWeek), ...archives, kickoff];
+    // Order: LIVE NOW → LAST WEEKEND (Dec 5→14 by date) → THIS WEEKEND → ARCHIVE
+    return [nowCh, ...standby, ...lastCh, ...thisCh, ...archives];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now', section: 'live_now' }];
@@ -501,9 +474,11 @@ export function LiveStreams({
     if (!sequence.length) return;
     const i = ((index % sequence.length) + sequence.length) % sequence.length;
     const ch = sequence[i];
+    if (!ch) return;
     setChannelIndex(i);
-    setStageUrl(ch.url);
-    setStageTitle(ch.title);
+    // Always the selected channel's own URL + title (Dec 12 ≠ Dec 5)
+    setStageUrl(ch.url || FALLBACK_FAST_STREAMS[0]?.playback_url || '');
+    setStageTitle(ch.title || ch.fixtureLabel || 'SOCCER');
     if (resetFails) failGuard.current = 0;
     if (fill) {
       setStageFill(true);
@@ -665,11 +640,10 @@ export function LiveStreams({
               <div className="seq-picks seq-picks--sections">
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
-                    { key: 'live_now', title: '● LIVE NOW · IN PLAY', filter: (c) => c.section === 'live_now' },
-                    { key: 'this_week', title: 'THIS WEEKEND · MW16', filter: (c) => c.section === 'this_week' },
-                    { key: 'last_week', title: 'LAST WEEKEND · MW14–15', filter: (c) => c.section === 'last_week' },
+                    { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
+                    { key: 'last_week', title: 'LAST WEEKEND · Dec 5–6 & Dec 12–14', filter: (c) => c.section === 'last_week' },
+                    { key: 'this_week', title: 'THIS WEEKEND · Dec 19–20', filter: (c) => c.section === 'this_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
-                    { key: 'kickoffs', title: 'KICKOFF BOARD · EAT', filter: (c) => c.section === 'kickoffs' },
                   ];
                   return sections.map((sec) => {
                     const items = sequence
