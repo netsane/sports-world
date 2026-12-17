@@ -71,7 +71,7 @@ function weekendToPlFixtures(): PlFixture[] {
 
 /** Public live HLS that is always on (CORS *). Used when local MediaMTX is down. */
 const ALWAYS_ON_LIVE =
-  'soccer-search:Premier League live highlights';
+  'https://www.youtube.com/watch?v=rnMOttMTmdw';
 
 function isLocalEncoderUrl(url?: string | null): boolean {
   if (!url) return false;
@@ -133,7 +133,8 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
       const wk = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
       const asPl = mw14Fixtures.find((m) => m.id === fixtureId);
       setSelectedFixtureId(fixtureId);
-      setStageTitle(`SOCCER · ${home} vs ${away}`);
+      const day = wk?.match_day ? ` · ${wk.match_day}` : '';
+      setStageTitle(`SOCCER · ${home} vs ${away}${day}`);
       setStageUrl(url || ALWAYS_ON_LIVE);
       setStageTicket((n) => n + 1);
       if (asPl) {

@@ -25,7 +25,7 @@ const FALLBACK_FAST_STREAMS: Stream[] = [
     title: 'SOCCER · NOW PLAYING',
     description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url: 'soccer-search:Premier League live highlights today',
+    playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw',
     is_active: true,
     created_at: new Date().toISOString(),
   },
@@ -68,7 +68,7 @@ const SOCCER_ARCHIVE_2002: {
   note: string;
   playUrl: string;
 }[] = [
-  { id: 'sa-2002', year: '2002', title: 'World Cup final', match: 'Brazil vs Germany', note: 'Yokohama · Ronaldo double.', playUrl: 'soccer-search:Premier League live highlights today' },
+  { id: 'sa-2002', year: '2002', title: 'World Cup final', match: 'Brazil vs Germany', note: 'Yokohama · Ronaldo double.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
   { id: 'sa-2003', year: '2003', title: 'Champions League nights', match: 'AC Milan · European campaign', note: 'Early-2000s continental peak.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
   { id: 'sa-2004', year: '2004', title: 'Invincibles', match: 'Arsenal · Unbeaten Premier League', note: '38-game unbeaten season.', playUrl: 'https://www.youtube.com/watch?v=TcUFYtRaqjU' },
   { id: 'sa-2005', year: '2005', title: 'Istanbul', match: 'Liverpool vs AC Milan', note: 'Champions League final comeback.', playUrl: 'https://www.youtube.com/watch?v=lhodVnPYiNM' },
@@ -77,7 +77,7 @@ const SOCCER_ARCHIVE_2002: {
   { id: 'sa-2009', year: '2009', title: 'Sextuple year', match: 'FC Barcelona', note: 'Six-trophy calendar.', playUrl: 'https://www.youtube.com/watch?v=7YsiJuINmYc' },
   { id: 'sa-2010', year: '2010', title: 'World Cup South Africa', match: 'Spain vs Netherlands', note: 'Iniesta winner.', playUrl: 'https://www.youtube.com/watch?v=2GB_zbDeDew' },
   { id: 'sa-2012', year: '2012', title: 'Aguerooooo', match: 'Manchester City vs QPR', note: 'Premier League title stoppage time.', playUrl: 'https://www.youtube.com/watch?v=15EVGqfmdN0' },
-  { id: 'sa-2014', year: '2014', title: 'World Cup Brazil', match: 'Germany vs Argentina', note: 'Götze final.', playUrl: 'soccer-search:Premier League live highlights today' },
+  { id: 'sa-2014', year: '2014', title: 'World Cup Brazil', match: 'Germany vs Argentina', note: 'Götze final.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
   { id: 'sa-2016', year: '2016', title: 'Leicester title', match: 'Leicester City', note: 'Premier League miracle season.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
   { id: 'sa-2018', year: '2018', title: 'World Cup Russia', match: 'France vs Croatia', note: 'Moscow final.', playUrl: 'https://www.youtube.com/watch?v=TcUFYtRaqjU' },
   { id: 'sa-2019', year: '2019', title: 'Anfield night', match: 'Liverpool vs Barcelona', note: 'CL semi 4-0 comeback.', playUrl: 'https://www.youtube.com/watch?v=lhodVnPYiNM' },
@@ -86,7 +86,7 @@ const SOCCER_ARCHIVE_2002: {
   { id: 'sa-2022', year: '2022', title: 'World Cup Qatar', match: 'Argentina vs France', note: 'Lusail classic final.', playUrl: 'https://www.youtube.com/watch?v=7YsiJuINmYc' },
   { id: 'sa-2023', year: '2023', title: 'Istanbul again', match: 'Manchester City vs Inter', note: 'City first CL title.', playUrl: 'https://www.youtube.com/watch?v=2GB_zbDeDew' },
   { id: 'sa-2024', year: '2024', title: 'European season', match: 'Premier League & UCL', note: 'Modern era soccer archive.', playUrl: 'https://www.youtube.com/watch?v=15EVGqfmdN0' },
-  { id: 'sa-2025', year: '2025', title: 'Season review', match: 'Top-five leagues', note: '2024–25 soccer archive.', playUrl: 'soccer-search:Premier League live highlights today' },
+  { id: 'sa-2025', year: '2025', title: 'Season review', match: 'Top-five leagues', note: '2024–25 soccer archive.', playUrl: 'https://www.youtube.com/watch?v=rnMOttMTmdw' },
   { id: 'sa-2026', year: '2026', title: 'This season', match: 'Premier League MW14–15', note: 'Current season soccer plays.', playUrl: 'https://www.youtube.com/watch?v=AxuvzuP3k_E' },
 ];
 
