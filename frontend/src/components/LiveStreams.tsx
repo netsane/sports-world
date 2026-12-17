@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-2026-12-17-pl-dec12-14';
+const BUILD_STAMP = 'build-2026-12-17-dec12-14-NOW';
 
 type Stream = {
   id: string;
@@ -93,7 +93,7 @@ type StageChannel = {
   title: string;
   url: string;
   kind: 'now' | 'live' | 'kickoff' | 'archive' | 'fixture';
-  section?: 'live_now' | 'this_week' | 'last_week' | 'archive' | 'kickoffs';
+  section?: 'live_now' | 'this_week' | 'last_week' | 'dec12' | 'archive' | 'kickoffs';
   kickoffEat?: string;
   fixtureLabel?: string;
 };
@@ -138,7 +138,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
 
     const toFixtureCh = (
       f: (typeof WEEKEND_FIXTURES)[0],
-      section: 'this_week' | 'last_week'
+      section: 'this_week' | 'last_week' | 'dec12'
     ): StageChannel => {
       const label =
         f.status === 'done'
@@ -157,15 +157,15 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       };
     };
 
-    // LAST WEEKEND only: Dec 5–6 (MW14) + Dec 12–14 (MW15), strict date order
-    const lastWeekend = WEEKEND_FIXTURES.filter((f) => {
+    // Dec 5–6 (MW14) and Dec 12–14 (MW15) as separate sequential blocks
+    const dec56 = WEEKEND_FIXTURES.filter((f) => {
       const wk = String(f.event_week || '');
-      return (
-        f.window === 'last_week' ||
-        wk.startsWith('14') ||
-        wk.startsWith('15') ||
-        /^2026-12-(0[5-7]|1[2-4])/.test(String(f.kickoff_eat || ''))
-      );
+      return wk.startsWith('14') || /^2026-12-0[5-7]/.test(String(f.kickoff_eat || ''));
+    }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+
+    const dec1214 = WEEKEND_FIXTURES.filter((f) => {
+      const wk = String(f.event_week || '');
+      return wk.startsWith('15') || /^2026-12-1[2-4]/.test(String(f.kickoff_eat || ''));
     }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
 
     const thisWeekend = WEEKEND_FIXTURES.filter((f) => {
@@ -181,7 +181,8 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
         return true;
       });
 
-    const lastCh = uniq(lastWeekend.map((f) => toFixtureCh(f, 'last_week')));
+    const dec56Ch = uniq(dec56.map((f) => toFixtureCh(f, 'last_week')));
+    const dec1214Ch = uniq(dec1214.map((f) => toFixtureCh(f, 'dec12')));
     const thisCh = uniq(thisWeekend.map((f) => toFixtureCh(f, 'this_week')));
 
     const archives: StageChannel[] = SOCCER_ARCHIVE_2002.map((a) => ({
@@ -193,8 +194,8 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
       fixtureLabel: a.match,
     }));
 
-    // Order: LIVE NOW → LAST WEEKEND (Dec 5→14 by date) → THIS WEEKEND → ARCHIVE
-    return [nowCh, ...standby, ...lastCh, ...thisCh, ...archives];
+    // LIVE → Dec 5–6 → Dec 12–13–14 (all 10 PL) → upcoming → archive
+    return [nowCh, ...standby, ...dec56Ch, ...dec1214Ch, ...thisCh, ...archives];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now', section: 'live_now' }];
@@ -510,37 +511,31 @@ export function LiveStreams({
 
   const current = sequence[channelIndex] || sequence[0];
 
-  // Indices of LAST WEEKEND (Dec 5–6 + Dec 12–14) channels only — for Prev / Now / Next
-  const lastWeekendIdxs = sequence
-    .map((ch, i) => (ch.section === 'last_week' ? i : -1))
+  // Dec 12–14 match indices (all 10 PL games) for ◀ Prev · ● NOW · Next ▶
+  const dec1214Idxs = sequence
+    .map((ch, i) => (ch.section === 'dec12' ? i : -1))
     .filter((i) => i >= 0);
-  const posInLast =
-    lastWeekendIdxs.length && lastWeekendIdxs.includes(channelIndex)
-      ? lastWeekendIdxs.indexOf(channelIndex)
+  const posDec =
+    dec1214Idxs.length && dec1214Idxs.includes(channelIndex)
+      ? dec1214Idxs.indexOf(channelIndex)
       : 0;
   const goLastPrev = () => {
-    if (!lastWeekendIdxs.length) return;
-    const p = lastWeekendIdxs.includes(channelIndex)
-      ? lastWeekendIdxs.indexOf(channelIndex)
-      : 0;
-    const next = lastWeekendIdxs[(p - 1 + lastWeekendIdxs.length) % lastWeekendIdxs.length];
-    selectChannel(next);
+    if (!dec1214Idxs.length) return;
+    const p = dec1214Idxs.includes(channelIndex) ? dec1214Idxs.indexOf(channelIndex) : 0;
+    selectChannel(dec1214Idxs[(p - 1 + dec1214Idxs.length) % dec1214Idxs.length]);
   };
   const goLastNext = () => {
-    if (!lastWeekendIdxs.length) return;
-    const p = lastWeekendIdxs.includes(channelIndex)
-      ? lastWeekendIdxs.indexOf(channelIndex)
-      : -1;
-    const next = lastWeekendIdxs[(p + 1) % lastWeekendIdxs.length];
-    selectChannel(next);
+    if (!dec1214Idxs.length) return;
+    const p = dec1214Idxs.includes(channelIndex) ? dec1214Idxs.indexOf(channelIndex) : -1;
+    selectChannel(dec1214Idxs[(p + 1) % dec1214Idxs.length]);
   };
   const goLastNow = () => {
-    // Jump to first Dec 12 game if present, else first last-weekend
-    const dec12 = sequence.findIndex(
-      (ch) => ch.section === 'last_week' && /Dec 1[2-4]|12 Dec|13 Dec|14 Dec/i.test(ch.title + (ch.fixtureLabel || ''))
-    );
-    if (dec12 >= 0) selectChannel(dec12);
-    else if (lastWeekendIdxs.length) selectChannel(lastWeekendIdxs[0]);
+    // Stay on current Dec 12–14 game or jump to first Dec 12
+    if (dec1214Idxs.includes(channelIndex)) {
+      selectChannel(channelIndex); // re-play current NOW
+      return;
+    }
+    if (dec1214Idxs.length) selectChannel(dec1214Idxs[0]);
   };
 
 
@@ -586,9 +581,7 @@ export function LiveStreams({
               </button>
               <span className="subsec-stream-pill" title="Deploy check">
                 {BUILD_STAMP}
-                {lastWeekendIdxs.length
-                  ? ` · LW ${posInLast + 1}/${lastWeekendIdxs.length}`
-                  : ''}
+                {dec1214Idxs.length ? ` · Dec12–14 ${posDec + 1}/${dec1214Idxs.length}` : ''}
               </span>
             </div>
             <div className="live-tv-stage__player">
@@ -610,8 +603,15 @@ export function LiveStreams({
                 onPlaying={() => { failGuard.current = 0; }}
               />
               <div className="stage-match-banner">
-                <strong>{stageTitle}</strong>
-                <span>Selected match · full screen stage</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                  <strong>{stageTitle}</strong>
+                  <span>Selected match · full screen stage</span>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="ghost seq-btn" onClick={goLastPrev}>◀ Prev</button>
+                  <button type="button" className="seq-btn primary" onClick={goLastNow}>● NOW</button>
+                  <button type="button" className="ghost seq-btn" onClick={goLastNext}>Next ▶</button>
+                </div>
               </div>
               {current?.kind === 'kickoff' ? (
                 <div className="kickoff-overlay">
@@ -685,19 +685,26 @@ export function LiveStreams({
                     }`
                   : ''}
               </div>
-              <div className="seq-nav">
-                <button type="button" className="ghost seq-btn" onClick={() => selectChannel(channelIndex - 1)}>
+              <div className="seq-nav" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                <button type="button" className="ghost seq-btn" onClick={goLastPrev}>
                   ◀ Prev
                 </button>
-                <button type="button" className="ghost seq-btn" onClick={() => selectChannel(channelIndex + 1)}>
+                <button type="button" className="seq-btn primary" onClick={goLastNow}>
+                  ● NOW
+                </button>
+                <button type="button" className="ghost seq-btn" onClick={goLastNext}>
                   Next ▶
                 </button>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  Dec 12–14 PL {dec1214Idxs.length ? `${posDec + 1}/${dec1214Idxs.length}` : '0'} · {BUILD_STAMP}
+                </span>
               </div>
               <div className="seq-picks seq-picks--sections">
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
-                    { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
-                    { key: 'last_week', title: 'LAST WEEKEND · Dec 5–6 then Dec 12–13–14 (all PL)', filter: (c) => c.section === 'last_week' },
+                    { key: 'live_now', title: '● LIVE FEEDS', filter: (c) => c.section === 'live_now' },
+                    { key: 'last_week', title: 'DEC 5–6 · PL RESULTS', filter: (c) => c.section === 'last_week' },
+                    { key: 'dec12', title: 'DEC 12–13–14 · ALL PL GAMES', filter: (c) => c.section === 'dec12' },
                     { key: 'this_week', title: 'THIS WEEKEND · Dec 19–20', filter: (c) => c.section === 'this_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
                   ];
