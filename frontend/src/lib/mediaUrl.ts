@@ -31,7 +31,7 @@ export function extractIframeSrc(raw: string): string {
 export function classifyMediaUrl(raw: string): MediaKind {
   const u = extractIframeSrc(raw);
   if (!u) return 'unknown';
-  if (/youtube\.com|youtu\.be|youtube-nocookie\.com/i.test(u)) return 'youtube';
+  if (/youtube\.com|youtu\.be|youtube-nocookie\.com|^soccer-search:/i.test(u)) return 'youtube';
   if (/vimeo\.com/i.test(u)) return 'vimeo';
   if (/twitch\.tv/i.test(u)) return 'twitch';
   if (/kick\.com/i.test(u)) return 'kick';
@@ -52,7 +52,24 @@ export function toEmbedUrl(raw: string): string {
   if (!u) return '';
   const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
 
-  // YouTube
+  // Match-specific soccer search embed (unique per fixture — not Dec 5 reuse)
+  if (/^soccer-search:/i.test(u) || /[?&]listType=search/i.test(u)) {
+    let q = '';
+    if (/^soccer-search:/i.test(u)) {
+      q = decodeURIComponent(u.replace(/^soccer-search:/i, '').trim());
+    } else {
+      try {
+        q = new URL(u).searchParams.get('list') || '';
+      } catch {
+        q = '';
+      }
+    }
+    if (q) {
+      return `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1&mute=1`;
+    }
+  }
+
+  // YouTube single video
   const yt =
     u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i)?.[1] ||
     u.match(/[?&]v=([\w-]{6,})/i)?.[1];

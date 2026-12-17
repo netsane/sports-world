@@ -71,7 +71,7 @@ function weekendToPlFixtures(): PlFixture[] {
 
 /** Public live HLS that is always on (CORS *). Used when local MediaMTX is down. */
 const ALWAYS_ON_LIVE =
-  'https://www.youtube.com/watch?v=rnMOttMTmdw';
+  'soccer-search:Premier League live highlights';
 
 function isLocalEncoderUrl(url?: string | null): boolean {
   if (!url) return false;
