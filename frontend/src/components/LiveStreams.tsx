@@ -121,10 +121,14 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     }));
 
     const resolveUrl = (f: (typeof WEEKEND_FIXTURES)[0]): string => {
-      const stream =
-        WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
-        WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
-      let url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
+      const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id);
+      let url = '';
+      if (f.status === 'done') {
+        // Exact highlight for that FT match (Dec 5–6 and Dec 12–14)
+        url = stream?.highlight_url || stream?.stream_url || stream?.fallback_url || '';
+      } else {
+        url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
+      }
       if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) url = liveUrl;
       return url;
     };
@@ -773,8 +777,8 @@ export function LiveStreams({
                     onClick={() => {
                       const url =
                         f.status === 'done'
-                          ? stream?.highlight_url || stream?.stream_url || FALLBACK_FAST_STREAMS[0]?.playback_url || ''
-                          : stream?.stream_url || FALLBACK_FAST_STREAMS[0]?.playback_url || '';
+                          ? stream?.highlight_url || stream?.stream_url || stream?.fallback_url || FALLBACK_FAST_STREAMS[0]?.playback_url || ''
+                          : stream?.stream_url || stream?.highlight_url || FALLBACK_FAST_STREAMS[0]?.playback_url || '';
                       setStageUrl(url);
                       setStageTitle(`SOCCER · ${f.home_team} vs ${f.away_team}`);
                       setStageFill(true);
@@ -840,6 +844,7 @@ export function LiveStreams({
                       const url =
                         stream?.highlight_url ||
                         stream?.stream_url ||
+                        stream?.fallback_url ||
                         FALLBACK_FAST_STREAMS[0]?.playback_url ||
                         '';
                       setStageUrl(url);

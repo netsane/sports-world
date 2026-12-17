@@ -83,20 +83,17 @@ function isLocalEncoderUrl(url?: string | null): boolean {
  * Skip dead local MediaMTX paths (they cause 403/CORS in the browser).
  * Fall back to YouTube highlight, then always-on public live HLS.
  */
-/** Resolve THIS fixture only — HLS first (works on Vercel), then YouTube. */
+/** Resolve THIS fixture only. FT → that match highlight; upcoming → stream. */
 function playUrlForFixture(fixtureId?: string, _home?: string, _away?: string): string {
   if (!fixtureId) return ALWAYS_ON_LIVE;
-  const stream =
-    WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId) ||
-    WEEKEND_STREAMS.find((s) => s.stream_key === fixtureId);
+  const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId);
+  if (!stream) return ALWAYS_ON_LIVE;
   const pick = (u?: string | null) => (u && !isLocalEncoderUrl(u) ? u : '');
-  // Unique HLS per fixture index — always plays in browser (no "video unavailable")
-  return (
-    pick(stream?.stream_url) ||
-    pick(stream?.highlight_url) ||
-    pick(stream?.fallback_url) ||
-    ALWAYS_ON_LIVE
-  );
+  const fix = WEEKEND_FIXTURES.find((f) => f.id === fixtureId);
+  if (fix?.status === 'done') {
+    return pick(stream.highlight_url) || pick(stream.stream_url) || pick(stream.fallback_url) || ALWAYS_ON_LIVE;
+  }
+  return pick(stream.stream_url) || pick(stream.highlight_url) || pick(stream.fallback_url) || ALWAYS_ON_LIVE;
 }
 
 export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
