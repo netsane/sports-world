@@ -21,31 +21,25 @@ type Stream = {
 /** Continuous LIVE HLS (low-latency capable). First = NOW PLAYING. */
 const FALLBACK_FAST_STREAMS: Stream[] = [
   {
-    id: 'live-mux-ll',
+    id: 'live-now',
     title: 'SOCCER · NOW PLAYING',
-    description: 'Mux LL-HLS continuous live (live=1).',
     source_type: 'external',
-    playback_url: 'https://www.youtube.com/watch?v=rnMOttMTmdw',
-    is_active: true,
-    created_at: new Date().toISOString(),
+    playback_url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    description: 'Primary live HLS',
   },
   {
-    id: 'live-wowza-edge',
+    id: 'live-b',
     title: 'SOCCER LIVE · Edge B',
-    description: 'Continuous live media-sequence stream.',
     source_type: 'external',
     playback_url: 'https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8',
-    is_active: true,
-    created_at: new Date().toISOString(),
+    description: 'Standby',
   },
   {
-    id: 'live-mux-test',
+    id: 'live-c',
     title: 'SOCCER LIVE · Standby C',
-    description: 'Mux multi-bitrate standby.',
     source_type: 'external',
-    playback_url: 'https://test-streams.mux.dev/test_001/stream.m3u8',
-    is_active: true,
-    created_at: new Date().toISOString(),
+    playback_url: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',
+    description: 'Standby',
   },
 ];
 
@@ -156,13 +150,9 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
         WEEKEND_STREAMS.find((s) => s.fixture_id === f.id) ||
         WEEKEND_STREAMS.find((s) => s.stream_key === f.stream_key);
       const isLiveOrUp = f.status === 'live' || f.status === 'scheduled';
-      let url =
-        (isLiveOrUp
-          ? stream?.stream_url || stream?.highlight_url
-          : stream?.highlight_url || stream?.stream_url) || '';
+      let url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
       if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) {
-        // last resort still unique-ish via youtube id from stream_key hash
-        url = stream?.highlight_url || liveUrl;
+        url = liveUrl;
       }
       const label =
         f.status === 'done'
@@ -572,15 +562,26 @@ export function LiveStreams({
             </div>
             <div className="live-tv-stage__player">
               <PlayerFrame
-                key={`${stageUrl}::${channelIndex}::${externalStageTicket}`}
+                key={`${stageUrl}::${channelIndex}::${externalStageTicket}::${stageTitle}`}
                 src={stageUrl}
                 title={stageTitle}
                 autoPlay
                 startTimeoutMs={10000}
-                onFatalError={(u) => advanceChannel(u)}
-                onEnded={() => advanceChannel()}
+                onFatalError={(u) => {
+                  // Try next sequential only for live feeds; keep match title for fixture picks
+                  if (externalTransmission) return;
+                  advanceChannel(u);
+                }}
+                onEnded={() => {
+                  if (externalTransmission) return;
+                  advanceChannel();
+                }}
                 onPlaying={() => { failGuard.current = 0; }}
               />
+              <div className="stage-match-banner">
+                <strong>{stageTitle}</strong>
+                <span>Selected match · full screen stage</span>
+              </div>
               {current?.kind === 'kickoff' ? (
                 <div className="kickoff-overlay">
                   <div className="kickoff-overlay__badge">LIVE KICKOFF · EAT</div>
