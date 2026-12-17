@@ -6,6 +6,9 @@ import { PlayerFrame } from './PlayerFrame';
 import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
+/** Visible on stage so you can confirm red-ring deployed the latest build */
+const BUILD_STAMP = 'build-2026-12-17-pl-dec12-14';
+
 type Stream = {
   id: string;
   title: string;
@@ -507,6 +510,40 @@ export function LiveStreams({
 
   const current = sequence[channelIndex] || sequence[0];
 
+  // Indices of LAST WEEKEND (Dec 5–6 + Dec 12–14) channels only — for Prev / Now / Next
+  const lastWeekendIdxs = sequence
+    .map((ch, i) => (ch.section === 'last_week' ? i : -1))
+    .filter((i) => i >= 0);
+  const posInLast =
+    lastWeekendIdxs.length && lastWeekendIdxs.includes(channelIndex)
+      ? lastWeekendIdxs.indexOf(channelIndex)
+      : 0;
+  const goLastPrev = () => {
+    if (!lastWeekendIdxs.length) return;
+    const p = lastWeekendIdxs.includes(channelIndex)
+      ? lastWeekendIdxs.indexOf(channelIndex)
+      : 0;
+    const next = lastWeekendIdxs[(p - 1 + lastWeekendIdxs.length) % lastWeekendIdxs.length];
+    selectChannel(next);
+  };
+  const goLastNext = () => {
+    if (!lastWeekendIdxs.length) return;
+    const p = lastWeekendIdxs.includes(channelIndex)
+      ? lastWeekendIdxs.indexOf(channelIndex)
+      : -1;
+    const next = lastWeekendIdxs[(p + 1) % lastWeekendIdxs.length];
+    selectChannel(next);
+  };
+  const goLastNow = () => {
+    // Jump to first Dec 12 game if present, else first last-weekend
+    const dec12 = sequence.findIndex(
+      (ch) => ch.section === 'last_week' && /Dec 1[2-4]|12 Dec|13 Dec|14 Dec/i.test(ch.title + (ch.fixtureLabel || ''))
+    );
+    if (dec12 >= 0) selectChannel(dec12);
+    else if (lastWeekendIdxs.length) selectChannel(lastWeekendIdxs[0]);
+  };
+
+
 
   return (
     <section className={`live-streams live-tv-shell${stageFill ? ' is-stage-fill' : ''}`}>
@@ -529,7 +566,7 @@ export function LiveStreams({
           {error && <div className="error">{error}</div>}
           {cameraError && <div className="error">{cameraError}</div>}
           <div className="live-tv-stage" id="live-tv-stage-anchor">
-            <div className="seq-nav seq-nav--fs" style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
+            <div className="seq-nav seq-nav--fs" style={{ gridColumn: '1 / -1', marginBottom: 4, flexWrap: 'wrap', gap: 8 }}>
               <button
                 type="button"
                 className={`seq-btn fs-toggle-btn${stageFill ? ' is-exit' : ' primary'}`}
@@ -538,6 +575,21 @@ export function LiveStreams({
               >
                 {stageFill ? '✕ Exit full screen' : '⛶ Full screen play'}
               </button>
+              <button type="button" className="ghost seq-btn" onClick={goLastPrev}>
+                ◀ Prev match
+              </button>
+              <button type="button" className="seq-btn primary" onClick={goLastNow}>
+                ● Now · Dec 12–14
+              </button>
+              <button type="button" className="ghost seq-btn" onClick={goLastNext}>
+                Next match ▶
+              </button>
+              <span className="subsec-stream-pill" title="Deploy check">
+                {BUILD_STAMP}
+                {lastWeekendIdxs.length
+                  ? ` · LW ${posInLast + 1}/${lastWeekendIdxs.length}`
+                  : ''}
+              </span>
             </div>
             <div className="live-tv-stage__player">
               <PlayerFrame
@@ -645,7 +697,7 @@ export function LiveStreams({
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
                     { key: 'live_now', title: '● LIVE NOW', filter: (c) => c.section === 'live_now' },
-                    { key: 'last_week', title: 'LAST WEEKEND · Dec 5–6 & Dec 12–14', filter: (c) => c.section === 'last_week' },
+                    { key: 'last_week', title: 'LAST WEEKEND · Dec 5–6 then Dec 12–13–14 (all PL)', filter: (c) => c.section === 'last_week' },
                     { key: 'this_week', title: 'THIS WEEKEND · Dec 19–20', filter: (c) => c.section === 'this_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
                   ];

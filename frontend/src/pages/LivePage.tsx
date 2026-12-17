@@ -457,7 +457,7 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
                   ? '● LIVE NOW · IN PLAY'
                   : kind === 'this'
                     ? 'THIS WEEKEND · UPCOMING'
-                    : 'LAST WEEKEND · RESULTS';
+                    : 'LAST WEEKEND · Dec 5–6 & Dec 12–14 PL';
               const sub =
                 kind === 'live'
                   ? `${list.length} matches · live window`
