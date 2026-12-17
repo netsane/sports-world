@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-2026-12-17-dec12-14-NOW';
+const BUILD_STAMP = 'build-RECENT-dec12-14-v2';
 
 type Stream = {
   id: string;
@@ -195,7 +195,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
     }));
 
     // LIVE → Dec 5–6 → Dec 12–13–14 (all 10 PL) → upcoming → archive
-    return [nowCh, ...standby, ...dec56Ch, ...dec1214Ch, ...thisCh, ...archives];
+    return [nowCh, ...standby, ...dec1214Ch, ...thisCh, ...dec56Ch, ...archives];
   } catch {
     const url = FALLBACK_FAST_STREAMS[0]?.playback_url || '';
     return [{ id: 'now', title: 'SOCCER · NOW PLAYING', url, kind: 'now', section: 'live_now' }];
@@ -269,6 +269,7 @@ export function LiveStreams({
   }, [minuteBucket]);
   const failGuard = useRef(0);
   const [channelIndex, setChannelIndex] = useState(0);
+  const [defaultedDec12, setDefaultedDec12] = useState(false);
   const [stageFill, setStageFill] = useState(false);
   useEffect(() => {
     document.body.classList.toggle('stage-fill-lock', stageFill);
@@ -295,15 +296,11 @@ export function LiveStreams({
     if (url) {
       setStageUrl(url);
       setStageTitle(title);
-      // Align sequential highlight to THIS fixture — never jump to Dec 5 CH1
-      const fid = externalTransmission?.id;
-      let idx = -1;
-      if (fid) {
-        idx = sequence.findIndex((s) => s.id === `fx-${fid}` || s.id === fid);
-      }
-      if (idx < 0 && url) {
-        idx = sequence.findIndex((s) => s.url === url || s.url.includes(fid || '___'));
-      }
+      // ONLY match by fixture id — never by URL (URLs can collide → Dec 5)
+      const fid = externalTransmission?.id || '';
+      const idx = fid
+        ? sequence.findIndex((s) => s.id === `fx-${fid}` || s.id === fid || s.id === `live-${fid}`)
+        : -1;
       if (idx >= 0) setChannelIndex(idx);
     }
     setStageFill(true);
@@ -509,6 +506,18 @@ export function LiveStreams({
     selectChannel(i + 1, false);
   };
 
+  // Prefer Dec 12–14 as default "now" screen (not Dec 5)
+  useEffect(() => {
+    if (defaultedDec12 || !sequence.length) return;
+    const i = sequence.findIndex((c) => c.section === 'dec12');
+    if (i >= 0) {
+      setChannelIndex(i);
+      setStageUrl(sequence[i].url);
+      setStageTitle(sequence[i].title);
+      setDefaultedDec12(true);
+    }
+  }, [sequence, defaultedDec12]);
+
   const current = sequence[channelIndex] || sequence[0];
 
   // Dec 12–14 match indices (all 10 PL games) for ◀ Prev · ● NOW · Next ▶
@@ -586,7 +595,7 @@ export function LiveStreams({
             </div>
             <div className="live-tv-stage__player">
               <PlayerFrame
-                key={`${stageUrl}::${channelIndex}::${externalStageTicket}::${stageTitle}`}
+                key={`${current?.id || "x"}::${stageUrl}::${channelIndex}::${externalStageTicket}`}
                 src={stageUrl}
                 title={stageTitle}
                 autoPlay
@@ -702,10 +711,10 @@ export function LiveStreams({
               <div className="seq-picks seq-picks--sections">
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
+                    { key: 'dec12', title: '★ RECENT · DEC 12–13–14 ALL PL', filter: (c) => c.section === 'dec12' },
+                    { key: 'this_week', title: 'UPCOMING · DEC 19–20', filter: (c) => c.section === 'this_week' },
                     { key: 'live_now', title: '● LIVE FEEDS', filter: (c) => c.section === 'live_now' },
-                    { key: 'last_week', title: 'DEC 5–6 · PL RESULTS', filter: (c) => c.section === 'last_week' },
-                    { key: 'dec12', title: 'DEC 12–13–14 · ALL PL GAMES', filter: (c) => c.section === 'dec12' },
-                    { key: 'this_week', title: 'THIS WEEKEND · Dec 19–20', filter: (c) => c.section === 'this_week' },
+                    { key: 'last_week', title: 'OLDER · DEC 5–6 PL', filter: (c) => c.section === 'last_week' },
                     { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
                   ];
                   return sections.map((sec) => {

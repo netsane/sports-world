@@ -242,14 +242,17 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
   );
   const lastWeekFixtures = useMemo(
     () =>
-      mw14Fixtures.filter((f) => {
-        const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
-        return (
-          wk?.window === 'last_week' ||
-          String(wk?.event_week || '').startsWith('14') ||
-          String(wk?.event_week || '').startsWith('15')
-        );
-      }),
+      mw14Fixtures
+        .filter((f) => {
+          const wk = WEEKEND_FIXTURES.find((w) => w.id === f.id);
+          return (
+            wk?.window === 'last_week' ||
+            String(wk?.event_week || '').startsWith('14') ||
+            String(wk?.event_week || '').startsWith('15')
+          );
+        })
+        // Closest first: Dec 14 → 13 → 12 → 6 → 5
+        .sort((a, b) => String(b.starts_at || '').localeCompare(String(a.starts_at || ''))),
     [mw14Fixtures]
   );
 
