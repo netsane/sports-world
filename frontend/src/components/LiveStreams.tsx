@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-RECENT-dec12-14-v2';
+const BUILD_STAMP = 'build-NOW-TOMORROW-FULL-v3';
 
 type Stream = {
   id: string;
@@ -613,8 +613,9 @@ export function LiveStreams({
               />
               <div className="stage-match-banner">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: '#38bdf8' }}>● NOW PLAYING</span>
                   <strong>{stageTitle}</strong>
-                  <span>Selected match · full screen stage</span>
+                  <span>Selected match · full screen stage · {BUILD_STAMP}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="ghost seq-btn" onClick={goLastPrev}>◀ Prev</button>
@@ -711,11 +712,11 @@ export function LiveStreams({
               <div className="seq-picks seq-picks--sections">
                 {(() => {
                   const sections: { key: string; title: string; filter: (c: StageChannel) => boolean }[] = [
-                    { key: 'dec12', title: '★ RECENT · DEC 12–13–14 ALL PL', filter: (c) => c.section === 'dec12' },
-                    { key: 'this_week', title: 'UPCOMING · DEC 19–20', filter: (c) => c.section === 'this_week' },
-                    { key: 'live_now', title: '● LIVE FEEDS', filter: (c) => c.section === 'live_now' },
-                    { key: 'last_week', title: 'OLDER · DEC 5–6 PL', filter: (c) => c.section === 'last_week' },
-                    { key: 'archive', title: 'ARCHIVE · 2002–PRESENT', filter: (c) => c.section === 'archive' },
+                    { key: 'live_now', title: '● NOW PLAYING · LIVE FEEDS', filter: (c) => c.section === 'live_now' },
+                    { key: 'dec12', title: '★ RECENT · DEC 12–13–14 (10 PL)', filter: (c) => c.section === 'dec12' },
+                    { key: 'this_week', title: 'TOMORROW · DEC 19–20 UPCOMING', filter: (c) => c.section === 'this_week' },
+                    { key: 'last_week', title: 'OLDER · DEC 5–6', filter: (c) => c.section === 'last_week' },
+                    { key: 'archive', title: 'ARCHIVE · FULL HISTORY', filter: (c) => c.section === 'archive' },
                   ];
                   return sections.map((sec) => {
                     const items = sequence
