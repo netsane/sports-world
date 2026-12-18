@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-TOMORROW-LIVE-TIMING-v6';
+const BUILD_STAMP = 'build-SEED-ONE-SCREEN-v7';
 
 /** Always the 10 PL games Dec 12–14 — never filtered out */
 function getDec1214Fixtures() {
@@ -336,6 +336,8 @@ export function LiveStreams({
       // API + fallback only — MW14 highlights are selected in the hero list (no duplicate cards)
       const byId = new Map<string, Stream>();
       for (const s of [...apiStreams, ...FALLBACK_FAST_STREAMS]) {
+        const url = (s as { playback_url?: string }).playback_url || '';
+        if (/localhost|127\.0\.0\.1|:8888|:8554/i.test(url)) continue; // dead local encoder
         if (!byId.has(s.id)) byId.set(s.id, s);
       }
       const list = Array.from(byId.values());
@@ -805,28 +807,6 @@ export function LiveStreams({
                         <strong>
                           {f.home_score}-{f.away_score}
                         </strong>
-                        <span>{f.away_team}</span>
-                      </div>
-                      <div className="camel-card__foot">{f.id}</div>
-                    </button>
-                  ))}
-                </div>
-                <div className="seq-section__title">TOMORROW · DEC 19–20 · UPCOMING</div>
-                <div className="camel-cards" style={{ marginBottom: 12 }}>
-                  {getTomorrowFixtures().map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className="camel-card"
-                      onClick={() => playRecentFixture(f.id)}
-                    >
-                      <div className="camel-card__top">
-                        <span className="camel-card__badge">UP</span>
-                        <span className="camel-card__time">{f.match_day}</span>
-                      </div>
-                      <div className="camel-card__teams">
-                        <span>{f.home_team}</span>
-                        <strong>vs</strong>
                         <span>{f.away_team}</span>
                       </div>
                       <div className="camel-card__foot">{f.id}</div>
