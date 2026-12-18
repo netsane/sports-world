@@ -292,7 +292,71 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
 
   return (
     <div className="page-shell mobile-dash">
-      {/* ONE Live TV stage — no repeated MW14 cards here */}
+
+      {/* HARD RECENT — always visible above stage */}
+      <div className="panel camel-board" style={{ marginBottom: 12 }}>
+        <div className="panel-head">
+          <h2><span className="live-pulse">★ RECENT</span> · DEC 12–13–14 · ALL PL</h2>
+          <span className="muted">{recentDec1214.length} games</span>
+        </div>
+        <div className="panel-body">
+          <div className="camel-cards">
+            {recentDec1214.map((f) => (
+              <button
+                key={`top-${f.id}`}
+                type="button"
+                className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}`}
+                onClick={() => {
+                  setSelectedPl(f);
+                  onFocusFixture?.(f);
+                  playFixture(f.id, f.home_team, f.away_team);
+                }}
+              >
+                <div className="camel-card__top">
+                  <span className="camel-card__badge">FT</span>
+                  <span className="camel-card__time">{f.starts_at ? fmtEat(f.starts_at) : ''}</span>
+                </div>
+                <div className="camel-card__teams">
+                  <span>{f.home_team}</span>
+                  <strong>{f.home_score ?? 0} – {f.away_score ?? 0}</strong>
+                  <span>{f.away_team}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+          <header className="camel-section__head" style={{ marginTop: 16 }}>
+            <h3>TOMORROW · DEC 19–20</h3>
+            <span>{tomorrowFixtures.length} games</span>
+          </header>
+          <div className="camel-cards">
+            {tomorrowFixtures.map((f) => (
+              <button
+                key={`tm-${f.id}`}
+                type="button"
+                className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}`}
+                onClick={() => {
+                  setSelectedPl(f);
+                  onFocusFixture?.(f);
+                  playFixture(f.id, f.home_team, f.away_team);
+                }}
+              >
+                <div className="camel-card__top">
+                  <span className="camel-card__badge">UP</span>
+                  <span className="camel-card__time">{f.starts_at ? fmtEat(f.starts_at) : ''}</span>
+                </div>
+                <div className="camel-card__teams">
+                  <span>{f.home_team}</span>
+                  <strong>vs</strong>
+                  <span>{f.away_team}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+
+      {/* ONE Live TV stage */}
       <LiveStreams
         events={events}
         media={media}

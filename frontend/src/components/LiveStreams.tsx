@@ -7,7 +7,26 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-NOW-TOMORROW-FULL-v3';
+const BUILD_STAMP = 'build-GAMES-VISIBLE-v4';
+
+/** Always the 10 PL games Dec 12–14 — never filtered out */
+function getDec1214Fixtures() {
+  return WEEKEND_FIXTURES.filter((f) => {
+    const wk = String(f.event_week || '');
+    const kick = String(f.kickoff_eat || '');
+    return wk.startsWith('15') || /2026-12-1[2-4]/.test(kick);
+  }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+}
+
+function getTomorrowFixtures() {
+  return WEEKEND_FIXTURES.filter((f) => {
+    const wk = String(f.event_week || '');
+    const kick = String(f.kickoff_eat || '');
+    return f.window === 'this_weekend' || wk.startsWith('16') || /2026-12-19|2026-12-20/.test(kick);
+  }).sort((a, b) => String(a.kickoff_eat).localeCompare(String(b.kickoff_eat)));
+}
+
+
 
 type Stream = {
   id: string;
@@ -518,6 +537,27 @@ export function LiveStreams({
     }
   }, [sequence, defaultedDec12]);
 
+
+  const playRecentFixture = (fixtureId: string) => {
+    const f = WEEKEND_FIXTURES.find((x) => x.id === fixtureId);
+    if (!f) return;
+    const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId);
+    const url =
+      (f.status === 'done'
+        ? stream?.highlight_url || stream?.stream_url
+        : stream?.stream_url || stream?.highlight_url) ||
+      FALLBACK_FAST_STREAMS[0]?.playback_url ||
+      '';
+    setStageUrl(url);
+    setStageTitle(`NOW · ${f.home_team} ${f.status === 'done' ? `${f.home_score}-${f.away_score}` : 'vs'} ${f.away_team} · ${f.match_day}`);
+    setStageFill(true);
+    const idx = sequence.findIndex((s) => s.id === `fx-${fixtureId}`);
+    if (idx >= 0) setChannelIndex(idx);
+    window.requestAnimationFrame(() => {
+      document.getElementById('live-tv-stage-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+
   const current = sequence[channelIndex] || sequence[0];
 
   // Dec 12–14 match indices (all 10 PL games) for ◀ Prev · ● NOW · Next ▶
@@ -679,6 +719,55 @@ export function LiveStreams({
               ) : null}
             </div>
             <div className="live-tv-stage__list">
+              <div className="recent-hard-panel">
+                <div className="seq-section__title">★ RECENT · DEC 12–13–14 · ALL 10 PL (tap to play)</div>
+                <div className="camel-cards" style={{ marginBottom: 12 }}>
+                  {getDec1214Fixtures().map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="camel-card"
+                      onClick={() => playRecentFixture(f.id)}
+                    >
+                      <div className="camel-card__top">
+                        <span className="camel-card__badge">FT</span>
+                        <span className="camel-card__time">{f.match_day}</span>
+                      </div>
+                      <div className="camel-card__teams">
+                        <span>{f.home_team}</span>
+                        <strong>
+                          {f.home_score}-{f.away_score}
+                        </strong>
+                        <span>{f.away_team}</span>
+                      </div>
+                      <div className="camel-card__foot">{f.id}</div>
+                    </button>
+                  ))}
+                </div>
+                <div className="seq-section__title">TOMORROW · DEC 19–20 · UPCOMING</div>
+                <div className="camel-cards" style={{ marginBottom: 12 }}>
+                  {getTomorrowFixtures().map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="camel-card"
+                      onClick={() => playRecentFixture(f.id)}
+                    >
+                      <div className="camel-card__top">
+                        <span className="camel-card__badge">UP</span>
+                        <span className="camel-card__time">{f.match_day}</span>
+                      </div>
+                      <div className="camel-card__teams">
+                        <span>{f.home_team}</span>
+                        <strong>vs</strong>
+                        <span>{f.away_team}</span>
+                      </div>
+                      <div className="camel-card__foot">{f.id}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="muted seq-label">
                 Soccer sequential · CH {channelIndex + 1}/{sequence.length}
                 {current
