@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-GAMES-VISIBLE-v4';
+const BUILD_STAMP = 'build-STREAM-PLAY-v5';
 
 /** Always the 10 PL games Dec 12–14 — never filtered out */
 function getDec1214Fixtures() {
@@ -144,13 +144,7 @@ function buildStageSequence(nowMs = Date.now()): StageChannel[] {
 
     const resolveUrl = (f: (typeof WEEKEND_FIXTURES)[0]): string => {
       const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === f.id);
-      let url = '';
-      if (f.status === 'done') {
-        // Exact highlight for that FT match (Dec 5–6 and Dec 12–14)
-        url = stream?.highlight_url || stream?.stream_url || stream?.fallback_url || '';
-      } else {
-        url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
-      }
+      let url = stream?.stream_url || stream?.highlight_url || stream?.fallback_url || '';
       if (!url || /localhost|127\.0\.0\.1|:8888/i.test(url)) url = liveUrl;
       return url;
     };
@@ -542,14 +536,17 @@ export function LiveStreams({
     const f = WEEKEND_FIXTURES.find((x) => x.id === fixtureId);
     if (!f) return;
     const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fixtureId);
+    // HLS first (works on red-ring); store fallback for auto-retry
     const url =
-      (f.status === 'done'
-        ? stream?.highlight_url || stream?.stream_url
-        : stream?.stream_url || stream?.highlight_url) ||
+      stream?.stream_url ||
+      stream?.highlight_url ||
+      stream?.fallback_url ||
       FALLBACK_FAST_STREAMS[0]?.playback_url ||
       '';
     setStageUrl(url);
-    setStageTitle(`NOW · ${f.home_team} ${f.status === 'done' ? `${f.home_score}-${f.away_score}` : 'vs'} ${f.away_team} · ${f.match_day}`);
+    setStageTitle(
+      `NOW · ${f.home_team} ${f.status === 'done' ? `${f.home_score}-${f.away_score}` : 'vs'} ${f.away_team} · ${f.match_day}`
+    );
     setStageFill(true);
     const idx = sequence.findIndex((s) => s.id === `fx-${fixtureId}`);
     if (idx >= 0) setChannelIndex(idx);
@@ -641,7 +638,16 @@ export function LiveStreams({
                 autoPlay
                 startTimeoutMs={10000}
                 onFatalError={(u) => {
-                  // Try next sequential only for live feeds; keep match title for fixture picks
+                  // Fixture pick: try secondary URL once before advancing
+                  const fid = externalTransmission?.id || current?.id?.replace(/^fx-/, '');
+                  if (fid) {
+                    const stream = WEEKEND_STREAMS.find((s) => s.fixture_id === fid);
+                    const alt = stream?.fallback_url || stream?.highlight_url;
+                    if (alt && alt !== u && alt !== stageUrl) {
+                      setStageUrl(alt);
+                      return;
+                    }
+                  }
                   if (externalTransmission) return;
                   advanceChannel(u);
                 }}

@@ -582,7 +582,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
-    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    highlight_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -595,7 +595,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
-    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -608,7 +608,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
-    highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -621,7 +621,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
-    highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -634,7 +634,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
-    highlight_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    highlight_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -645,9 +645,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Nottingham Forest 0-0 Brighton & Hove Albion",
     match_day: "Saturday, Dec 5, 2026",
     competition: "Premier League",
-    stream_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
+    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
-    highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -660,7 +660,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
-    highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -671,9 +671,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Everton 2-2 Fulham",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
+    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
-    highlight_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -684,9 +684,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Newcastle United 0-1 Sunderland",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
+    stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
-    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -697,9 +697,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Tottenham Hotspur 1-1 Arsenal",
     match_day: "Sunday, Dec 6, 2026",
     competition: "Premier League",
-    stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
+    stream_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
-    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    highlight_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -712,7 +712,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
-    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    highlight_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -725,7 +725,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
-    highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -738,7 +738,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
-    highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -751,7 +751,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
-    highlight_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -764,7 +764,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
-    highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    highlight_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -775,9 +775,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Brighton & Hove Albion 2-1 Everton",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
-    stream_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
+    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
-    highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -790,7 +790,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
-    highlight_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -801,9 +801,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Coventry City 0-6 Aston Villa",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
-    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
+    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
-    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -814,9 +814,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Crystal Palace 2-1 Manchester United",
     match_day: "Sunday, Dec 13, 2026",
     competition: "Premier League",
-    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
+    stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
-    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -827,9 +827,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Hull City 2-0 Tottenham Hotspur",
     match_day: "Monday, Dec 14, 2026",
     competition: "Premier League",
-    stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
+    stream_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
-    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    highlight_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
     poster_url: "",
     status: "replay"
   },
@@ -842,7 +842,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
-    highlight_url: "https://www.youtube.com/watch?v=TcUFYtRaqjU",
+    highlight_url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -855,7 +855,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
-    highlight_url: "https://www.youtube.com/watch?v=lhodVnPYiNM",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -868,7 +868,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
-    highlight_url: "https://www.youtube.com/watch?v=iQ2QuljtRi8",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -881,7 +881,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
-    highlight_url: "https://www.youtube.com/watch?v=NQlZ2ADavLQ",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -894,7 +894,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
-    highlight_url: "https://www.youtube.com/watch?v=7YsiJuINmYc",
+    highlight_url: "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -905,9 +905,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Brighton & Hove Albion vs Ipswich Town",
     match_day: "Sunday, Dec 20, 2026",
     competition: "Premier League",
-    stream_url: "https://test-streams.mux.dev/test_001/stream.m3u8",
+    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
-    highlight_url: "https://www.youtube.com/watch?v=2GB_zbDeDew",
+    highlight_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -920,7 +920,7 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     competition: "Premier League",
     stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
-    highlight_url: "https://www.youtube.com/watch?v=15EVGqfmdN0",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -931,9 +931,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Sunderland vs Crystal Palace",
     match_day: "Sunday, Dec 20, 2026",
     competition: "Premier League",
-    stream_url: "https://playertest.longtailvideo.com/adaptive/elephantsdream/playlist.m3u8",
+    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
-    highlight_url: "https://www.youtube.com/watch?v=rnMOttMTmdw",
+    highlight_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
     poster_url: "",
     status: "live"
   },
@@ -944,9 +944,9 @@ export const WEEKEND_STREAMS: WeekendStream[] = [
     fixture_label: "Arsenal vs Manchester United",
     match_day: "Sunday, Dec 20, 2026",
     competition: "Premier League",
-    stream_url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multiple-subtitles.ism/.m3u8",
+    stream_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     fallback_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
-    highlight_url: "https://www.youtube.com/watch?v=AxuvzuP3k_E",
+    highlight_url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     poster_url: "",
     status: "live"
   }
