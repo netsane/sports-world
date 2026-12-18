@@ -160,12 +160,14 @@ export function PlayerFrame({
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: true,
-          backBufferLength: 30,
-          maxBufferLength: 20,
-          maxMaxBufferLength: 40,
-          liveSyncDurationCount: 3,
+          backBufferLength: 4,
+          maxBufferLength: 8,
+          maxMaxBufferLength: 12,
+          liveSyncDurationCount: 2,
+          liveMaxLatencyDurationCount: 4,
           liveDurationInfinity: true,
-          maxLiveSyncPlaybackRate: 1.2,
+          maxLiveSyncPlaybackRate: 1.5,
+          highBufferWatchdogPeriod: 1,
           xhrSetup: (xhr: XMLHttpRequest) => {
             try {
               xhr.withCredentials = false;

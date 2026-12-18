@@ -7,7 +7,7 @@ import type { MediaItem, SportEvent } from '../types';
 import { WEEKEND_FIXTURES, WEEKEND_STREAMS } from '../data/weekendSoccerData';
 
 /** Visible on stage so you can confirm red-ring deployed the latest build */
-const BUILD_STAMP = 'build-STREAM-PLAY-v5';
+const BUILD_STAMP = 'build-TOMORROW-LIVE-TIMING-v6';
 
 /** Always the 10 PL games Dec 12–14 — never filtered out */
 function getDec1214Fixtures() {
@@ -659,9 +659,30 @@ export function LiveStreams({
               />
               <div className="stage-match-banner">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: '#38bdf8' }}>● NOW PLAYING</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: '#38bdf8' }}>
+                    ● NOW PLAYING · LOW-LATENCY STAGE
+                  </span>
                   <strong>{stageTitle}</strong>
-                  <span>Selected match · full screen stage · {BUILD_STAMP}</span>
+                  <span>
+                    {current?.kickoffEat
+                      ? (() => {
+                          const start = Date.parse(current.kickoffEat);
+                          const delta = start - now;
+                          if (!Number.isFinite(start)) return BUILD_STAMP;
+                          if (delta > 0) {
+                            const h = Math.floor(delta / 3600000);
+                            const m = Math.floor((delta % 3600000) / 60000);
+                            const s = Math.floor((delta % 60000) / 1000);
+                            return `Kickoff in ${h}h ${m}m ${s}s EAT · stadium clock sync · ${BUILD_STAMP}`;
+                          }
+                          if (delta > -2.5 * 3600000) {
+                            const liveMin = Math.floor(-delta / 60000);
+                            return `LIVE WINDOW · ~${liveMin}' since kickoff (EAT) · edge sync · ${BUILD_STAMP}`;
+                          }
+                          return `FT window · highlight / replay stage · ${BUILD_STAMP}`;
+                        })()
+                      : BUILD_STAMP}
+                  </span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="ghost seq-btn" onClick={goLastPrev}>◀ Prev</button>
@@ -726,6 +747,46 @@ export function LiveStreams({
             </div>
             <div className="live-tv-stage__list">
               <div className="recent-hard-panel">
+                <div className="seq-section__title">● TOMORROW · DEC 19–20 · KICKOFF CLOCK (EAT) — tap to put on stage</div>
+                <div className="camel-cards" style={{ marginBottom: 12 }}>
+                  {getTomorrowFixtures().map((f) => {
+                    const start = Date.parse(f.kickoff_eat);
+                    const delta = start - now;
+                    let clock = 'TBC';
+                    if (Number.isFinite(start)) {
+                      if (delta > 0) {
+                        const h = Math.floor(delta / 3600000);
+                        const m = Math.floor((delta % 3600000) / 60000);
+                        clock = `Starts in ${h}h ${m}m`;
+                      } else if (delta > -2.5 * 3600000) {
+                        clock = `LIVE ~${Math.floor(-delta / 60000)}'`;
+                      } else {
+                        clock = 'Window passed';
+                      }
+                    }
+                    return (
+                      <button
+                        key={`tm-hard-${f.id}`}
+                        type="button"
+                        className="camel-card"
+                        onClick={() => playRecentFixture(f.id)}
+                      >
+                        <div className="camel-card__top">
+                          <span className="camel-card__badge">
+                            {delta > 0 ? 'UP' : delta > -2.5 * 3600000 ? 'LIVE' : 'FT'}
+                          </span>
+                          <span className="camel-card__time">{clock}</span>
+                        </div>
+                        <div className="camel-card__teams">
+                          <span>{f.home_team}</span>
+                          <strong>vs</strong>
+                          <span>{f.away_team}</span>
+                        </div>
+                        <div className="camel-card__foot">{f.match_day} · stadium timing</div>
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="seq-section__title">★ RECENT · DEC 12–13–14 · ALL 10 PL (tap to play)</div>
                 <div className="camel-cards" style={{ marginBottom: 12 }}>
                   {getDec1214Fixtures().map((f) => (

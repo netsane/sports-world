@@ -289,13 +289,62 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
   return (
     <div className="page-shell mobile-dash">
 
-      {/* HARD RECENT — always visible above stage */}
+      {/* TOMORROW first — kickoff clock for stadium timing */}
       <div className="panel camel-board" style={{ marginBottom: 12 }}>
         <div className="panel-head">
-          <h2><span className="live-pulse">★ RECENT</span> · DEC 12–13–14 · ALL PL</h2>
-          <span className="muted">{recentDec1214.length} games</span>
+          <h2><span className="live-pulse">● TOMORROW</span> · DEC 19–20 · STADIUM KICKOFF (EAT)</h2>
+          <span className="muted">{tomorrowFixtures.length} games · live countdown</span>
         </div>
         <div className="panel-body">
+          <div className="camel-cards">
+            {tomorrowFixtures.map((f) => {
+              const start = f.starts_at ? Date.parse(f.starts_at) : NaN;
+              const delta = start - now;
+              let clock = f.starts_at ? fmtEat(f.starts_at) : 'TBC';
+              let badge = 'UP';
+              if (Number.isFinite(start)) {
+                if (delta > 0) {
+                  const h = Math.floor(delta / 3600000);
+                  const m = Math.floor((delta % 3600000) / 60000);
+                  const s = Math.floor((delta % 60000) / 1000);
+                  clock = `In ${h}h ${m}m ${s}s`;
+                  badge = 'SOON';
+                } else if (delta > -2.5 * 3600000) {
+                  clock = `LIVE ~${Math.floor(-delta / 60000)}'`;
+                  badge = 'LIVE';
+                } else {
+                  badge = 'FT';
+                }
+              }
+              return (
+                <button
+                  key={`tm-${f.id}`}
+                  type="button"
+                  className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}${badge === 'LIVE' ? ' is-live' : ''}`}
+                  onClick={() => {
+                    setSelectedPl(f);
+                    onFocusFixture?.(f);
+                    playFixture(f.id, f.home_team, f.away_team);
+                  }}
+                >
+                  <div className="camel-card__top">
+                    <span className="camel-card__badge">{badge}</span>
+                    <span className="camel-card__time">{clock}</span>
+                  </div>
+                  <div className="camel-card__teams">
+                    <span>{f.home_team}</span>
+                    <strong>vs</strong>
+                    <span>{f.away_team}</span>
+                  </div>
+                  <div className="camel-card__foot">Tap → stage · zero-lag HLS edge</div>
+                </button>
+              );
+            })}
+          </div>
+          <header className="camel-section__head" style={{ marginTop: 16 }}>
+            <h3>★ RECENT · DEC 12–13–14 · HIGHLIGHTS</h3>
+            <span>{recentDec1214.length} games</span>
+          </header>
           <div className="camel-cards">
             {recentDec1214.map((f) => (
               <button
@@ -315,34 +364,6 @@ export function LivePage({ activeEvent, onSelect, onFocusFixture }: Props) {
                 <div className="camel-card__teams">
                   <span>{f.home_team}</span>
                   <strong>{f.home_score ?? 0} – {f.away_score ?? 0}</strong>
-                  <span>{f.away_team}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-          <header className="camel-section__head" style={{ marginTop: 16 }}>
-            <h3>TOMORROW · DEC 19–20</h3>
-            <span>{tomorrowFixtures.length} games</span>
-          </header>
-          <div className="camel-cards">
-            {tomorrowFixtures.map((f) => (
-              <button
-                key={`tm-${f.id}`}
-                type="button"
-                className={`camel-card${selectedPl?.id === f.id ? ' is-active' : ''}`}
-                onClick={() => {
-                  setSelectedPl(f);
-                  onFocusFixture?.(f);
-                  playFixture(f.id, f.home_team, f.away_team);
-                }}
-              >
-                <div className="camel-card__top">
-                  <span className="camel-card__badge">UP</span>
-                  <span className="camel-card__time">{f.starts_at ? fmtEat(f.starts_at) : ''}</span>
-                </div>
-                <div className="camel-card__teams">
-                  <span>{f.home_team}</span>
-                  <strong>vs</strong>
                   <span>{f.away_team}</span>
                 </div>
               </button>
